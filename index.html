@@ -215,7 +215,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v6_kw_month_fix';
+      const STORAGE_KEY = 'gbp_monitor_sg_v7_strict_kw';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -366,8 +366,14 @@
             state.months = data.performance.months;
           }
           const monthKw = Array.isArray(data?.keywords) ? data.keywords : (Array.isArray(data?.keywords?.rows) ? data.keywords.rows : null);
+          const kwMap2 = (data?.keywordsByMonth && typeof data.keywordsByMonth === 'object') ? data.keywordsByMonth : null;
+          if (!state.keywordsCache || typeof state.keywordsCache !== 'object') state.keywordsCache = {};
+          if (kwMap2) {
+            Object.keys(kwMap2).forEach(k => {
+              if (Array.isArray(kwMap2[k])) state.keywordsCache[k] = kwMap2[k];
+            });
+          }
           if (monthKw !== null) {
-            if (!state.keywordsCache || typeof state.keywordsCache !== 'object') state.keywordsCache = {};
             state.keywordsCache[ym] = monthKw;
           }
           save();
@@ -389,9 +395,20 @@
           if (prevData && Array.isArray(prevData?.performance?.daily)) {
             state.dailyCache[prevYm] = prevData.performance.daily;
           }
-          const syncedKw = Array.isArray(curData?.keywords) ? curData.keywords : (Array.isArray(curData?.keywords?.rows) ? curData.keywords.rows : []);
+          const syncedKw = Array.isArray(curData?.keywords)
+            ? curData.keywords
+            : (Array.isArray(curData?.keywords?.rows) ? curData.keywords.rows : []);
+          const kwMap = (curData?.keywordsByMonth && typeof curData.keywordsByMonth === 'object')
+            ? curData.keywordsByMonth
+            : (curData?.keywords?.byMonth && typeof curData.keywords.byMonth === 'object' ? curData.keywords.byMonth : null);
+
           state.keywords = syncedKw;
           if (!state.keywordsCache || typeof state.keywordsCache !== 'object') state.keywordsCache = {};
+          if (kwMap) {
+            Object.keys(kwMap).forEach(k => {
+              if (Array.isArray(kwMap[k])) state.keywordsCache[k] = kwMap[k];
+            });
+          }
           state.keywordsCache[curYm] = syncedKw;
           state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
           state.lastSync = new Date().toLocaleTimeString();
@@ -680,19 +697,30 @@
           return s.slice(0, 7);
         }
 
-        const cachedForMonth = (state.keywordsCache && Array.isArray(state.keywordsCache[curYm]))
-          ? state.keywordsCache[curYm]
-          : null;
-        const rawKwSource = cachedForMonth !== null ? cachedForMonth : (state.keywords || []);
+        // Combine cached month slice + full keywords list, then STRICTLY filter to curYm
+        const pool = [];
+        if (state.keywordsCache && Array.isArray(state.keywordsCache[curYm])) {
+          pool.push(...state.keywordsCache[curYm]);
+        }
+        if (Array.isArray(state.keywords)) {
+          pool.push(...state.keywords);
+        }
 
-        const allKw = rawKwSource.map(k => ({
-          month: normalizeKwMonth(k.month || k.Month || k[0] || ''),
-          keyword: String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim(),
-          impressions: Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0)
-        })).filter(k => k.keyword);
-
-        const exactKw = allKw
-          .filter(k => !k.month || k.month === curYm)
+        const seen = new Set();
+        const exactKw = pool
+          .map(k => ({
+            month: normalizeKwMonth(k.month || k.Month || k[0] || ''),
+            keyword: String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim(),
+            impressions: Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0)
+          }))
+          .filter(k => {
+            if (!k.keyword) return false;
+            if (k.month && k.month !== curYm) return false;
+            const key = (k.month || curYm) + '|' + k.keyword + '|' + k.impressions;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
           .sort((a, b) => b.impressions - a.impressions);
 
         document.getElementById('kwPeriodLabel').textContent = periodText;
@@ -700,7 +728,7 @@
         document.getElementById('kwTable').innerHTML = exactKw.length
           ? exactKw.map(k => `
               <tr>
-                <td class="py-2 px-3">${k.month || curYm}</td>
+                <td class="py-2 px-3">${curYm}</td>
                 <td class="py-2 px-3">${k.keyword}</td>
                 <td class="py-2 px-3 text-right">${k.impressions.toLocaleString()}</td>
               </tr>
