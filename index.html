@@ -379,14 +379,21 @@
         'Sorry to hear about your experience. Please contact Stars Garage directly so we can resolve this.'
       ];
 
-      const APPS_SCRIPT_SNIPPET = `// Optional JSON route inside your Code.gs doGet(e) for GitHub Pages
+      const APPS_SCRIPT_SNIPPET = `// JSON + JSONP route inside Code.gs doGet(e) for GitHub Pages
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'dashboard') {
     const payload = {
       logs: getDashboardLogs(),
       performance: getPerformanceSummary()
     };
-    return ContentService.createTextOutput(JSON.stringify(payload))
+    const json = JSON.stringify(payload);
+    if (e.parameter.callback) {
+      return ContentService
+        .createTextOutput(e.parameter.callback + '(' + json + ');')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService
+      .createTextOutput(json)
       .setMimeType(ContentService.MimeType.JSON);
   }
   return HtmlService.createHtmlOutputFromFile('Index')
@@ -873,16 +880,30 @@ function doGet(e) {
         label.textContent = 'Syncing...';
         try {
           if (state.mode === 'live') {
-            const url = (document.getElementById('proxyUrlInput').value || '').trim();
+            const url = (document.getElementById('proxyUrlInput').value || HARDCODED_CONFIG.proxyUrl || '').trim();
             if (!url) throw new Error('Enter your Apps Script Web App URL.');
             const endpoint = new URL(url);
             endpoint.searchParams.set('action', 'dashboard');
             const token = (document.getElementById('bearerTokenInput').value || '').trim();
-            const res = await fetch(endpoint.toString(), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+
+            let data = null;
+            try {
+              const res = await fetch(endpoint.toString(), {
+                headers: token ? { Authorization: `Bearer ${token}` } : {}
+              });
+              const text = await res.text();
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              data = JSON.parse(text);
+            } catch (fetchErr) {
+              // Fallback to JSONP for Apps Script Web Apps when CORS blocks fetch()
+              data = await fetchJsonp_(endpoint.toString(), 9000);
+            }
+
+            if (!data || data.error) {
+              throw new Error(data?.error || 'Apps Script returned invalid JSON (add ?action=dashboard to doGet).');
+            }
+
             if (Array.isArray(data.performance?.months) && data.performance.months.length) {
-              // Map monthly summary into daily-compatible points for chart continuity
               state.daily = data.performance.months.map(m => ({
                 date: `${m.month}-15`,
                 searchViews: Math.round((m.impressions || 0) * 0.55),
@@ -894,6 +915,21 @@ function doGet(e) {
                 messages: 0
               }));
             }
+
+            if (Array.isArray(data.logs?.rows) && data.logs.rows.length) {
+              state.editAlerts = data.logs.rows.slice(0, 8).map(r => {
+                const type = r.Type || r.Col2 || 'LOG';
+                const details = r.Details || r.Col3 || '';
+                const isWarn = String(type).includes('WARN') || String(type).includes('ERR');
+                return {
+                  title: `${r.Timestamp || r.Col1 || 'Log'} • ${type}`,
+                  detail: details,
+                  status: type,
+                  tone: isWarn ? 'amber' : 'emerald'
+                };
+              });
+            }
+
             state.lastSync = new Date().toLocaleString();
             saveState();
             showToast('Synced from Apps Script.', 'success');
@@ -912,6 +948,37 @@ function doGet(e) {
         }
       }
 
+      function fetchJsonp_(baseUrl, timeoutMs) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__gbpJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('JSONP timeout — check Apps Script Web App access & ?action=dashboard route.'));
+          }, timeoutMs || 9000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = (payload) => {
+            cleanup();
+            resolve(payload);
+          };
+
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('Failed to load Apps Script endpoint.'));
+          };
+
+          script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
+          document.body.appendChild(script);
+        });
+      }
+
       function exportJson() {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -925,8 +992,7 @@ function doGet(e) {
       function exportCsv() {
         const headers = ['date', 'searchViews', 'mapsViews', 'totalViews', 'calls', 'websiteClicks', 'directions', 'messages'];
         const lines = [headers.join(','), ...state.daily.map(r => headers.map(h => r[h] ?? 0).join(','))];
-        const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'stars-garage-gbp-2year.csv';
