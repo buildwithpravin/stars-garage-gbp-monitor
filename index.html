@@ -81,7 +81,7 @@
             Selected Month: <span id="activePeriodLabel" class="text-gold-400">—</span>
           </h2>
           <div class="flex items-center gap-2 text-[11px] text-slate-400">
-            <span class="inline-block w-3 h-2.5 rounded-sm bg-gold-500"></span> Current Period (Bar)
+            <span class="inline-block w-3 h-0.5 bg-gold-500"></span> Current Period (Line)
             <span class="inline-block w-3 h-0.5 bg-slate-400 ml-2"></span> Historical (Line)
           </div>
         </div>
@@ -215,7 +215,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v4_nodata_yoy';
+      const STORAGE_KEY = 'gbp_monitor_sg_v5_lines_only';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -485,13 +485,15 @@
             labels: labels.map(l => 'Day ' + l),
             datasets: [
               {
-                type: 'bar',
+                type: 'line',
                 label: formatPeriod(state.selectedYear, state.selectedMonth) + ' (Current)',
                 data: labels.map(l => curByDay[l] ? Number(curByDay[l][mk] ?? 0) : null),
-                backgroundColor: colorMap[mk] + 'cc',
                 borderColor: colorMap[mk],
-                borderWidth: 1,
-                borderRadius: 3
+                backgroundColor: colorMap[mk] + '22',
+                borderWidth: 2.5,
+                tension: 0,
+                pointRadius: 2.5,
+                spanGaps: false
               },
               {
                 type: 'line',
@@ -545,14 +547,15 @@
           });
           const isCurrentYear = yr === state.selectedYear;
           return {
-            type: isCurrentYear ? 'bar' : 'line',
+            type: 'line',
             label: String(yr),
             data: series,
             borderColor: yearPalette[idx % yearPalette.length],
-            backgroundColor: isCurrentYear ? (yearPalette[idx % yearPalette.length] + '99') : 'transparent',
-            borderWidth: isCurrentYear ? 1 : 2.2,
+            backgroundColor: 'transparent',
+            borderWidth: isCurrentYear ? 3 : 2,
+            borderDash: isCurrentYear ? [] : [4, 4],
             tension: 0,
-            pointRadius: 3,
+            pointRadius: isCurrentYear ? 3.5 : 2.5,
             spanGaps: false
           };
         });
