@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GBP Monitor — Stars Garage (Performance &amp; Logs)</title>
+  <title>GBP Monitor — Stars Garage (Full Performance)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -29,302 +29,190 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 overflow-x-hidden">
   <div id="app" class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-navy-950/90 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold shadow-lg shadow-amber-600/20 shrink-0">GBP</div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold shrink-0">GBP</div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live Proxy Only
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Project 941606529763 • Case 6-6625000041624 • Performance &amp; Logs</p>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Full Performance Breakdown • Keywords • Logs</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnOpenProxyModal" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Apps Script Proxy</button>
-          <button id="btnSyncNow" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-navy-950 shadow-md shadow-amber-600/20 transition flex items-center gap-1.5">
-            <span id="syncSpinner" class="hidden w-3.5 h-3.5 border-2 border-navy-950 border-t-transparent rounded-full animate-spin"></span>
-            <span id="syncLabel">Sync Data</span>
-          </button>
-          <button id="btnResetCache" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Clear Cache</button>
-          <button id="btnThemeToggle" type="button" aria-label="Toggle theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
-            <span id="themeIcon" class="text-sm">☀️</span>
-          </button>
+          <button id="btnSyncNow" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-500 to-gold-600 text-navy-950">Sync Data</button>
+          <button id="btnResetCache" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Clear Cache</button>
+          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Export CSV</button>
         </div>
       </div>
     </header>
 
-    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-      <section class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold">Live Proxy Connection</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Performance &amp; Logs only — demo fallbacks disabled.</p>
-          </div>
-          <span class="text-xs font-semibold text-emerald-500">Reviews / Ratings Disabled</span>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <button data-tab="performance" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950">Performance</button>
+          <button data-tab="keywords" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Keywords</button>
+          <button data-tab="logs" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Logs (<span id="logsCount">0</span>)</button>
         </div>
-        <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5">
-          <div class="lg:col-span-6">
-            <label for="proxyUrlInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Apps Script Web App URL</label>
-            <input id="proxyUrlInput" type="url" value="https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
-          </div>
-          <div class="lg:col-span-3">
-            <label for="accountIdInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Account ID</label>
-            <input id="accountIdInput" type="text" value="accounts/115554936760851204359" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
-          </div>
-          <div class="lg:col-span-3">
-            <label for="locationIdInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Location ID</label>
-            <input id="locationIdInput" type="text" value="locations/4824961629367485155" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
-          </div>
-        </div>
-        <div class="px-4 sm:px-5 pb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div>Last sync: <strong id="lastSyncLabel" class="text-slate-700 dark:text-slate-200">Not synced yet</strong></div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btnSaveConfig" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Save Connection</button>
-            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Export JSON</button>
-            <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Export CSV</button>
-          </div>
-        </div>
-      </section>
-
-      <nav class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button data-tab="performance" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-gold-500 text-navy-950 transition">Performance</button>
-        <button data-tab="logs" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 transition flex items-center gap-2">
-          <span>Logs</span>
-          <span id="logsCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-amber-500/15 text-amber-500 font-bold">0</span>
-        </button>
-      </nav>
+        <div>Last sync: <strong id="lastSync" class="text-slate-200">Not synced yet</strong></div>
+      </div>
 
       <section id="tab-performance" class="space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-3.5 sm:px-5">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button data-tf="ALL" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-navy-950">All</button>
-            <button data-tf="24M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">24M</button>
-            <button data-tf="12M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">12M</button>
-            <button data-tf="6M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">6M</button>
-            <button data-tf="3M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">3M</button>
-          </div>
-          <div id="perfEmptyState" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-tf="ALL" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-navy-950">All</button>
+          <button data-tf="24M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">24M</button>
+          <button data-tf="12M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">12M</button>
+          <button data-tf="6M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">6M</button>
+          <button data-tf="3M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">3M</button>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiGrid"></div>
+        <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
-        <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="relative h-72 sm:h-80 w-full"><canvas id="performanceChart"></canvas></div>
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4">
+          <div class="relative h-72 w-full"><canvas id="perfChart"></canvas></div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead class="bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300">
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse tabular-nums">
+            <thead class="bg-navy-900 text-slate-300">
               <tr>
-                <th class="py-2.5 px-3">Month</th>
-                <th class="py-2.5 px-3 text-right">Impressions</th>
-                <th class="py-2.5 px-3 text-right">Calls</th>
-                <th class="py-2.5 px-3 text-right">Clicks</th>
-                <th class="py-2.5 px-3 text-right">Directions</th>
+                <th class="py-2 px-2.5">Month</th>
+                <th class="py-2 px-2.5 text-right">Impressions</th>
+                <th class="py-2 px-2.5 text-right">Desktop Maps</th>
+                <th class="py-2 px-2.5 text-right">Desktop Search</th>
+                <th class="py-2 px-2.5 text-right">Mobile Maps</th>
+                <th class="py-2 px-2.5 text-right">Mobile Search</th>
+                <th class="py-2 px-2.5 text-right">Calls</th>
+                <th class="py-2 px-2.5 text-right">Clicks</th>
+                <th class="py-2 px-2.5 text-right">Directions</th>
+                <th class="py-2 px-2.5 text-right">Messages</th>
+                <th class="py-2 px-2.5 text-right">Bookings</th>
+                <th class="py-2 px-2.5 text-right">Menu</th>
               </tr>
             </thead>
-            <tbody id="performanceTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-700/60 tabular-nums"></tbody>
+            <tbody id="perfTable" class="divide-y divide-slate-700/60"></tbody>
           </table>
         </div>
       </section>
 
-      <section id="tab-logs" class="hidden space-y-3">
-        <div id="logsList" class="space-y-2.5"></div>
+      <section id="tab-keywords" class="hidden rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse tabular-nums">
+          <thead class="bg-navy-900 text-slate-300">
+            <tr><th class="py-2 px-3">Month</th><th class="py-2 px-3">Keyword</th><th class="py-2 px-3 text-right">Impressions</th></tr>
+          </thead>
+          <tbody id="kwTable" class="divide-y divide-slate-700/60"></tbody>
+        </table>
       </section>
-    </main>
-  </div>
 
-  <div id="proxyModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-bold">Code.gs Performance + Logs Snippet</h3>
-        <button id="btnCloseProxyModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
-      </div>
-      <div class="p-4"><pre id="appsScriptCode" class="text-xs p-4 rounded-xl bg-navy-950 text-amber-200 overflow-x-auto"></pre></div>
-    </div>
+      <section id="tab-logs" class="hidden space-y-2.5"><div id="logsList" class="space-y-2.5"></div></section>
+    </main>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_perf_v1';
-      const CONFIG = {
-        proxyUrl: 'https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec',
-        accountId: 'accounts/115554936760851204359',
-        locationId: 'locations/4824961629367485155'
-      };
-
-      const SNIPPET = `function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'dashboard') {
-    const payload = {
-      logs: typeof getDashboardLogs === 'function' ? getDashboardLogs() : { rows: [] },
-      performance: typeof getPerformanceSummary === 'function' ? getPerformanceSummary() : { months: [] }
-    };
-    const json = JSON.stringify(payload);
-    if (e.parameter.callback) {
-      return ContentService.createTextOutput(e.parameter.callback + '(' + json + ');')
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
-  }
-  return HtmlService.createHtmlOutputFromFile('Index');
-}`;
-
-      function loadState() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (raw && typeof raw === 'object') {
-            return {
-              timeframe: raw.timeframe || 'ALL',
-              activeTab: raw.activeTab || 'performance',
-              lastSync: raw.lastSync || 'Not synced yet',
-              config: { ...CONFIG, ...(raw.config || {}) },
-              months: Array.isArray(raw.months) ? raw.months : [],
-              logs: Array.isArray(raw.logs) ? raw.logs : []
-            };
-          }
-        } catch (_) {}
-        return {
-          timeframe: 'ALL',
-          activeTab: 'performance',
-          lastSync: 'Not synced yet',
-          config: { ...CONFIG },
-          months: [],
-          logs: []
-        };
-      }
-
-      let state = loadState();
+      const STORAGE_KEY = 'gbp_monitor_sg_full_perf_v2';
+      const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
+      let state = { timeframe: 'ALL', activeTab: 'performance', lastSync: 'Not synced yet', months: [], keywords: [], logs: [] };
       let chart = null;
 
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') state = { ...state, ...saved };
+      } catch (_) {}
 
-      function toast(msg, kind = 'info') {
-        const c = document.getElementById('toastContainer');
-        const d = document.createElement('div');
-        d.className = 'pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-xl ' + (
-          kind === 'error' ? 'bg-rose-600 text-white' :
-          kind === 'success' ? 'bg-emerald-600 text-white' :
-          'bg-navy-950 text-amber-300 border border-gold-500/40'
-        );
-        d.textContent = msg;
-        c.appendChild(d);
-        setTimeout(() => d.remove(), 3200);
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+      function toast(msg, err) {
+        const el = document.createElement('div');
+        el.className = 'px-4 py-3 rounded-xl text-xs font-semibold shadow-xl ' + (err ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white');
+        el.textContent = msg;
+        document.getElementById('toastContainer').appendChild(el);
+        setTimeout(() => el.remove(), 3000);
       }
 
       function setTab(tab) {
         state.activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
-          b.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ' + (
-            on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700'
-          );
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold ' + (on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700');
         });
-        document.getElementById('tab-performance').classList.toggle('hidden', tab !== 'performance');
-        document.getElementById('tab-logs').classList.toggle('hidden', tab !== 'logs');
+        ['performance', 'keywords', 'logs'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
       }
 
-      function getFilteredMonths() {
+      function filteredMonths() {
         const map = { ALL: 999, '24M': 24, '12M': 12, '6M': 6, '3M': 3 };
-        const n = map[state.timeframe] || 999;
-        return state.months.slice(-n);
+        return (state.months || []).slice(-(map[state.timeframe] || 999));
       }
 
-      function normalizeLogs(rawLogs) {
-        const rows = Array.isArray(rawLogs?.rows) ? rawLogs.rows : (Array.isArray(rawLogs) ? rawLogs : []);
-        return rows.map((r, idx) => ({
-          timestamp: r.Timestamp || r.timestamp || r.Col1 || `#${idx + 1}`,
-          type: r.Type || r['Event Type'] || r.type || r.Col2 || 'LOG',
-          details: r.Details || r.details || r.Col3 || JSON.stringify(r)
-        }));
-      }
-
-      function renderAll() {
-        document.getElementById('proxyUrlInput').value = state.config.proxyUrl || CONFIG.proxyUrl;
-        document.getElementById('accountIdInput').value = state.config.accountId || CONFIG.accountId;
-        document.getElementById('locationIdInput').value = state.config.locationId || CONFIG.locationId;
-        document.getElementById('lastSyncLabel').textContent = state.lastSync || 'Not synced yet';
-
+      function render() {
+        document.getElementById('lastSync').textContent = state.lastSync;
+        document.getElementById('logsCount').textContent = (state.logs || []).length;
         document.querySelectorAll('.tf-btn').forEach(b => {
           const on = b.dataset.tf === state.timeframe;
-          b.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs transition ' + (
-            on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-100 dark:bg-navy-900'
-          );
+          b.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs ' + (on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-800');
         });
 
-        const months = getFilteredMonths();
-        const sum = k => months.reduce((a, m) => a + (Number(m[k]) || 0), 0);
-
-        const kpis = [
+        const ms = filteredMonths();
+        const sum = k => ms.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+        const cards = [
           ['Impressions', sum('impressions')],
           ['Calls', sum('calls')],
           ['Clicks', sum('clicks')],
-          ['Directions', sum('directions')]
+          ['Directions', sum('directions')],
+          ['Messages', sum('messages')],
+          ['Bookings / Menu', sum('bookings') + sum('menuClicks')]
         ];
-        document.getElementById('kpiGrid').innerHTML = kpis.map(([l, v]) => `
-          <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4">
-            <p class="text-xs text-slate-500">${l}</p>
-            <p class="text-2xl font-extrabold mt-1 tabular-nums">${v.toLocaleString()}</p>
+        document.getElementById('kpiGrid').innerHTML = cards.map(([l, v]) => `
+          <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-3.5">
+            <p class="text-[11px] text-slate-400">${l}</p>
+            <p class="text-xl font-extrabold mt-1 tabular-nums">${v.toLocaleString()}</p>
           </div>
         `).join('');
 
-        document.getElementById('perfEmptyState').textContent = months.length
-          ? `${months.length} month(s) loaded`
-          : 'No live performance rows in Sheet yet.';
-
         if (chart) chart.destroy();
-        chart = new Chart(document.getElementById('performanceChart').getContext('2d'), {
+        chart = new Chart(document.getElementById('perfChart').getContext('2d'), {
           type: 'line',
           data: {
-            labels: months.map(m => m.month),
+            labels: ms.map(r => r.month),
             datasets: [
-              { label: 'Impressions', data: months.map(m => Number(m.impressions) || 0), borderColor: '#f59e0b', tension: 0.35 },
-              { label: 'Calls', data: months.map(m => Number(m.calls) || 0), borderColor: '#a855f7', tension: 0.35 },
-              { label: 'Clicks', data: months.map(m => Number(m.clicks) || 0), borderColor: '#38bdf8', tension: 0.35 },
-              { label: 'Directions', data: months.map(m => Number(m.directions) || 0), borderColor: '#10b981', tension: 0.35 }
+              { label: 'Impressions', data: ms.map(r => Number(r.impressions || 0)), borderColor: '#f59e0b', tension: 0.35 },
+              { label: 'Directions', data: ms.map(r => Number(r.directions || 0)), borderColor: '#10b981', tension: 0.35 },
+              { label: 'Clicks', data: ms.map(r => Number(r.clicks || 0)), borderColor: '#38bdf8', tension: 0.35 },
+              { label: 'Calls', data: ms.map(r => Number(r.calls || 0)), borderColor: '#a855f7', tension: 0.35 }
             ]
           },
           options: { responsive: true, maintainAspectRatio: false }
         });
 
-        document.getElementById('performanceTableBody').innerHTML = months.length
-          ? months.map(m => `
-              <tr>
-                <td class="py-2 px-3 font-medium">${m.month}</td>
-                <td class="py-2 px-3 text-right">${(Number(m.impressions) || 0).toLocaleString()}</td>
-                <td class="py-2 px-3 text-right">${(Number(m.calls) || 0).toLocaleString()}</td>
-                <td class="py-2 px-3 text-right">${(Number(m.clicks) || 0).toLocaleString()}</td>
-                <td class="py-2 px-3 text-right">${(Number(m.directions) || 0).toLocaleString()}</td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="5" class="py-6 px-3 text-center text-slate-500">Add rows to your Performance tab or wire getPerformanceSummary() in Code.gs.</td></tr>';
+        document.getElementById('perfTable').innerHTML = ms.length ? ms.map(r => `
+          <tr>
+            <td class="py-2 px-2.5 font-medium">${r.month}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.impressions)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.desktopMaps)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.desktopSearch)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.mobileMaps)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.mobileSearch)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.calls)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.clicks)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.directions)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.messages)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.bookings)||0).toLocaleString()}</td>
+            <td class="py-2 px-2.5 text-right">${(Number(r.menuClicks)||0).toLocaleString()}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="12" class="py-6 text-center text-slate-400">No performance rows yet.</td></tr>';
 
-        document.getElementById('logsCountBadge').textContent = state.logs.length;
-        document.getElementById('logsList').innerHTML = state.logs.length
-          ? state.logs.map(l => {
-              const isErr = String(l.type).toUpperCase().includes('ERR');
-              const isWarn = String(l.type).toUpperCase().includes('WARN');
-              const cls = isErr ? 'text-rose-400 bg-rose-500/15' : isWarn ? 'text-amber-400 bg-amber-500/15' : 'text-emerald-400 bg-emerald-500/15';
-              return `
-                <div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-800 p-4">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-xs font-mono text-slate-400">${l.timestamp}</span>
-                    <span class="px-2 py-0.5 rounded text-[11px] font-bold ${cls}">${l.type}</span>
-                  </div>
-                  <pre class="text-xs mt-2 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">${l.details}</pre>
-                </div>
-              `;
-            }).join('')
-          : '<div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-800 p-6 text-center text-sm text-slate-500">No log rows returned yet.</div>';
+        document.getElementById('kwTable').innerHTML = (state.keywords || []).length ? state.keywords.map(k => `
+          <tr><td class="py-2 px-3">${k.month}</td><td class="py-2 px-3">${k.keyword}</td><td class="py-2 px-3 text-right">${(Number(k.impressions)||0).toLocaleString()}</td></tr>
+        `).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">No keyword rows yet.</td></tr>';
+
+        document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
+          <div class="rounded-2xl bg-navy-800 border border-slate-800 p-4">
+            <div class="text-xs font-mono text-slate-400">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
+            <pre class="text-xs mt-1 whitespace-pre-wrap break-words">${l.Details || l.details || JSON.stringify(l)}</pre>
+          </div>
+        `).join('') : '<div class="rounded-2xl bg-navy-800 border border-slate-800 p-6 text-center text-slate-400">No logs yet.</div>';
       }
 
       function jsonp(url) {
@@ -341,80 +229,42 @@
       }
 
       async function syncNow() {
-        const sp = document.getElementById('syncSpinner');
-        const lb = document.getElementById('syncLabel');
-        sp.classList.remove('hidden'); lb.textContent = 'Syncing...';
         try {
-          const base = (document.getElementById('proxyUrlInput').value || CONFIG.proxyUrl).trim();
-          const url = base + (base.includes('?') ? '&' : '?') + 'action=dashboard';
+          const url = PROXY_URL + (PROXY_URL.includes('?') ? '&' : '?') + 'action=dashboard';
           let data;
-          try {
-            const r = await fetch(url);
-            data = await r.json();
-          } catch (_) {
-            data = await jsonp(url);
-          }
-
-          const months = Array.isArray(data?.performance?.months) ? data.performance.months : [];
-          state.months = months;
-          state.logs = normalizeLogs(data?.logs);
+          try { data = await (await fetch(url)).json(); } catch (_) { data = await jsonp(url); }
+          state.months = Array.isArray(data?.performance?.months) ? data.performance.months : [];
+          state.keywords = Array.isArray(data?.keywords) ? data.keywords : [];
+          state.logs = Array.isArray(data?.logs?.rows) ? data.logs.rows : (Array.isArray(data?.logs) ? data.logs : []);
           state.lastSync = new Date().toLocaleTimeString();
-          saveState();
-          toast(`Synced (${months.length} months, ${state.logs.length} logs).`, 'success');
-          renderAll();
+          save();
+          render();
+          toast('Synced from new deployment.');
         } catch (e) {
-          toast(e.message || 'Sync error.', 'error');
-        } finally {
-          sp.classList.add('hidden'); lb.textContent = 'Sync Data';
+          toast(e.message || 'Sync error', true);
         }
       }
 
-      document.getElementById('appsScriptCode').textContent = SNIPPET;
-      document.getElementById('btnThemeToggle').onclick = () => {
-        const d = document.documentElement.classList.toggle('dark');
-        document.getElementById('themeIcon').textContent = d ? '☀️' : '🌙';
-        renderAll();
-      };
+      document.getElementById('btnSyncNow').onclick = syncNow;
       document.getElementById('btnResetCache').onclick = () => {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('gbp_monitor_sg_full_perf_v1');
+        localStorage.removeItem('gbp_monitor_sg_perf_v1');
         localStorage.removeItem('gbp_monitor_sg_clean_v1');
-        localStorage.removeItem('gbp_monitor_goal_v1');
-        state = loadState();
-        renderAll();
-        toast('Local cache cleared.', 'success');
-      };
-      document.getElementById('btnSaveConfig').onclick = () => {
-        state.config = {
-          proxyUrl: document.getElementById('proxyUrlInput').value.trim(),
-          accountId: document.getElementById('accountIdInput').value.trim(),
-          locationId: document.getElementById('locationIdInput').value.trim()
-        };
-        saveState();
-        toast('Connection saved.', 'success');
-      };
-      document.getElementById('btnSyncNow').onclick = syncNow;
-      document.getElementById('btnExportJson').onclick = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-        a.download = 'stars-garage-performance.json'; a.click();
+        state.months = []; state.keywords = []; state.logs = []; render(); toast('Cache cleared.');
       };
       document.getElementById('btnExportCsv').onclick = () => {
-        const csv = ['month,impressions,calls,clicks,directions'].concat(
-          state.months.map(m => `${m.month},${m.impressions || 0},${m.calls || 0},${m.clicks || 0},${m.directions || 0}`)
-        ).join('\n');
+        const header = 'month,impressions,desktopMaps,desktopSearch,mobileMaps,mobileSearch,calls,clicks,directions,messages,bookings,menuClicks';
+        const lines = (state.months || []).map(r => [r.month,r.impressions,r.desktopMaps,r.desktopSearch,r.mobileMaps,r.mobileSearch,r.calls,r.clicks,r.directions,r.messages,r.bookings,r.menuClicks].join(','));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        a.download = 'stars-garage-performance.csv'; a.click();
+        a.href = URL.createObjectURL(new Blob([[header, ...lines].join('\n')], { type: 'text/csv' }));
+        a.download = 'stars-garage-full-performance.csv'; a.click();
       };
       document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-      document.querySelectorAll('.tf-btn').forEach(b => b.onclick = () => { state.timeframe = b.dataset.tf; saveState(); renderAll(); });
-      const modal = document.getElementById('proxyModal');
-      document.getElementById('btnOpenProxyModal').onclick = () => modal.classList.remove('hidden');
-      document.getElementById('btnCloseProxyModal').onclick = () => modal.classList.add('hidden');
-      modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
+      document.querySelectorAll('.tf-btn').forEach(b => b.onclick = () => { state.timeframe = b.dataset.tf; save(); render(); });
 
-      setTab(state.activeTab || 'performance');
-      renderAll();
+      setTab(state.activeTab);
+      render();
       syncNow();
     })();
   </script>
