@@ -215,7 +215,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v5_lines_only';
+      const STORAGE_KEY = 'gbp_monitor_sg_v6_kw_month_fix';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -231,7 +231,8 @@
         daily: [],
         keywords: [],
         logs: [],
-        dailyCache: {}
+        dailyCache: {},
+        keywordsCache: {}
       };
 
       let overviewChart = null;
@@ -364,6 +365,11 @@
           if (Array.isArray(data?.performance?.months) && data.performance.months.length) {
             state.months = data.performance.months;
           }
+          const monthKw = Array.isArray(data?.keywords) ? data.keywords : (Array.isArray(data?.keywords?.rows) ? data.keywords.rows : null);
+          if (monthKw !== null) {
+            if (!state.keywordsCache || typeof state.keywordsCache !== 'object') state.keywordsCache = {};
+            state.keywordsCache[ym] = monthKw;
+          }
           save();
         } catch (_) {}
       }
@@ -383,7 +389,10 @@
           if (prevData && Array.isArray(prevData?.performance?.daily)) {
             state.dailyCache[prevYm] = prevData.performance.daily;
           }
-          state.keywords = Array.isArray(curData?.keywords) ? curData.keywords : (Array.isArray(curData?.keywords?.rows) ? curData.keywords.rows : []);
+          const syncedKw = Array.isArray(curData?.keywords) ? curData.keywords : (Array.isArray(curData?.keywords?.rows) ? curData.keywords.rows : []);
+          state.keywords = syncedKw;
+          if (!state.keywordsCache || typeof state.keywordsCache !== 'object') state.keywordsCache = {};
+          state.keywordsCache[curYm] = syncedKw;
           state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
           state.lastSync = new Date().toLocaleTimeString();
 
@@ -671,32 +680,32 @@
           return s.slice(0, 7);
         }
 
-        const allKw = (state.keywords || []).map(k => ({
+        const cachedForMonth = (state.keywordsCache && Array.isArray(state.keywordsCache[curYm]))
+          ? state.keywordsCache[curYm]
+          : null;
+        const rawKwSource = cachedForMonth !== null ? cachedForMonth : (state.keywords || []);
+
+        const allKw = rawKwSource.map(k => ({
           month: normalizeKwMonth(k.month || k.Month || k[0] || ''),
           keyword: String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim(),
           impressions: Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0)
         })).filter(k => k.keyword);
 
         const exactKw = allKw
-          .filter(k => k.month === curYm)
+          .filter(k => !k.month || k.month === curYm)
           .sort((a, b) => b.impressions - a.impressions);
 
-        const usingFallback = !exactKw.length && allKw.length > 0;
-        const kwRows = exactKw.length ? exactKw : allKw.sort((a, b) => b.impressions - a.impressions).slice(0, 50);
+        document.getElementById('kwPeriodLabel').textContent = periodText;
 
-        document.getElementById('kwPeriodLabel').textContent = usingFallback
-          ? `${periodText} (showing latest available — no rows for ${curYm})`
-          : periodText;
-
-        document.getElementById('kwTable').innerHTML = kwRows.length
-          ? kwRows.map(k => `
+        document.getElementById('kwTable').innerHTML = exactKw.length
+          ? exactKw.map(k => `
               <tr>
-                <td class="py-2 px-3">${k.month || NO_DATA}</td>
+                <td class="py-2 px-3">${k.month || curYm}</td>
                 <td class="py-2 px-3">${k.keyword}</td>
                 <td class="py-2 px-3 text-right">${k.impressions.toLocaleString()}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="3" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm} (Keywords sheet is empty)</td></tr>`;
+          : `<tr><td colspan="3" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
           <div class="rounded-2xl bg-navy-800 border border-slate-800 p-4">
@@ -709,7 +718,7 @@
       document.getElementById('btnSyncNow').onclick = syncNow;
       document.getElementById('btnResetCache').onclick = () => {
         localStorage.removeItem(STORAGE_KEY);
-        state.months = []; state.daily = []; state.dailyCache = {}; state.keywords = []; state.logs = [];
+        state.months = []; state.daily = []; state.dailyCache = {}; state.keywords = []; state.keywordsCache = {}; state.logs = [];
         render(); toast('Cache cleared.');
       };
       document.getElementById('btnExportCsv').onclick = () => {
