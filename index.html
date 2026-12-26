@@ -383,7 +383,7 @@
           if (prevData && Array.isArray(prevData?.performance?.daily)) {
             state.dailyCache[prevYm] = prevData.performance.daily;
           }
-          state.keywords = Array.isArray(curData?.keywords) ? curData.keywords : [];
+          state.keywords = Array.isArray(curData?.keywords) ? curData.keywords : (Array.isArray(curData?.keywords?.rows) ? curData.keywords.rows : []);
           state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
           state.lastSync = new Date().toLocaleTimeString();
 
@@ -661,19 +661,42 @@
           </tr>
         `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
 
-        const filteredKw = (state.keywords || [])
-          .filter(k => k.month === curYm)
-          .sort((a, b) => Number(b.impressions || 0) - Number(a.impressions || 0));
+        function normalizeKwMonth(raw) {
+          if (!raw) return '';
+          const s = String(raw).trim();
+          const m = s.match(/(\d{4})[-/](\d{1,2})/);
+          if (m) return m[1] + '-' + String(Number(m[2])).padStart(2, '0');
+          const d = new Date(s);
+          if (!isNaN(d)) return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+          return s.slice(0, 7);
+        }
 
-        document.getElementById('kwTable').innerHTML = filteredKw.length
-          ? filteredKw.map(k => `
+        const allKw = (state.keywords || []).map(k => ({
+          month: normalizeKwMonth(k.month || k.Month || k[0] || ''),
+          keyword: String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim(),
+          impressions: Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0)
+        })).filter(k => k.keyword);
+
+        const exactKw = allKw
+          .filter(k => k.month === curYm)
+          .sort((a, b) => b.impressions - a.impressions);
+
+        const usingFallback = !exactKw.length && allKw.length > 0;
+        const kwRows = exactKw.length ? exactKw : allKw.sort((a, b) => b.impressions - a.impressions).slice(0, 50);
+
+        document.getElementById('kwPeriodLabel').textContent = usingFallback
+          ? `${periodText} (showing latest available — no rows for ${curYm})`
+          : periodText;
+
+        document.getElementById('kwTable').innerHTML = kwRows.length
+          ? kwRows.map(k => `
               <tr>
-                <td class="py-2 px-3">${k.month}</td>
+                <td class="py-2 px-3">${k.month || NO_DATA}</td>
                 <td class="py-2 px-3">${k.keyword}</td>
-                <td class="py-2 px-3 text-right">${Number(k.impressions || 0).toLocaleString()}</td>
+                <td class="py-2 px-3 text-right">${k.impressions.toLocaleString()}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="3" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
+          : `<tr><td colspan="3" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm} (Keywords sheet is empty)</td></tr>`;
 
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
           <div class="rounded-2xl bg-navy-800 border border-slate-800 p-4">
