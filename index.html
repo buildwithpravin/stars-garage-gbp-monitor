@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -127,7 +127,7 @@
           <div class="w-9 h-9 rounded bg-[var(--bg-panel-alt)] border border-[var(--border-hairline)] text-[var(--text-primary)] flex items-center justify-center text-[11px] font-semibold tracking-wider shrink-0">GBP</div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Daily Performance • YoY &amp; 2-Year Comparison • Breakout</p>
+            <p class="text-xs text-[var(--text-muted)] dark:text-[var(--text-secondary)] truncate">Daily Performance • YoY &amp; 2-Year Comparison • Breakout</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -154,14 +154,14 @@
 
         <div class="flex items-center gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5">
-            <label for="selMonth" class="text-[11px] font-semibold text-slate-400">Month</label>
+            <label for="selMonth" class="text-[11px] font-semibold text-[var(--text-secondary)]">Month</label>
             <select id="selMonth" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
           </div>
           <div class="flex items-center gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5">
-            <label for="selYear" class="text-[11px] font-semibold text-slate-400">Year</label>
+            <label for="selYear" class="text-[11px] font-semibold text-[var(--text-secondary)]">Year</label>
             <select id="selYear" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
           </div>
-          <span class="text-xs text-slate-400">Last sync: <strong id="lastSync" class="text-[var(--text-primary)]">Not synced yet</strong></span>
+          <span class="text-xs text-[var(--text-secondary)]">Last sync: <strong id="lastSync" class="text-[var(--text-primary)]">Not synced yet</strong></span>
         </div>
       </div>
 
@@ -171,7 +171,7 @@
           <h2 class="text-sm font-bold text-[var(--text-primary)]">
             Selected Month: <span id="activePeriodLabel" class="inline-flex items-center px-2 py-0.5 rounded-md topic-impressions topic-pill font-bold">—</span>
           </h2>
-          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <div class="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
             <span class="inline-block w-3 h-0.5 bg-[#2f80ed]"></span> Current
             <span class="inline-block w-3 h-0.5 bg-[#7c8798] ml-2"></span> Prior Year
           </div>
@@ -184,7 +184,7 @@
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] dark:text-[#60a5fa]">2-Year Same-Month Comparison (<span id="twoYrLabel" class="text-[var(--text-primary)]">—</span>)</h3>
-            <span class="text-[11px] text-slate-500">Current vs Last Year vs Year Before</span>
+            <span class="text-[11px] text-[var(--text-muted)]">Current vs Last Year vs Year Before</span>
           </div>
           <div id="twoYearGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
@@ -195,8 +195,8 @@
             <h3 class="text-sm font-bold text-[#0f766e] dark:text-[#2dd4bf]">Daily Trend</h3>
             <div class="flex items-center gap-1.5">
               <button data-metric="impressions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 cursor-pointer">Impressions</button>
-              <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Calls</button>
-              <button data-metric="directions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Directions</button>
+              <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] cursor-pointer">Calls</button>
+              <button data-metric="directions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] cursor-pointer">Directions</button>
             </div>
           </div>
           <div class="relative h-72 w-full"><canvas id="overviewChart"></canvas></div>
@@ -312,14 +312,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v11_topic_colors';
+      const STORAGE_KEY = 'gbp_monitor_sg_v12_yoy_mom_dark';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
 
       let state = {
         activeTab: 'overview',
-        theme: 'light',
+        theme: 'dark',
         overviewMetric: 'impressions',
         yearOverlapMetric: 'impressions',
         yearOverlapWindow: '6m',
@@ -376,6 +376,11 @@
         return year + '-' + String(month).padStart(2, '0');
       }
 
+      function prevMonthYm(year, month) {
+        const d = new Date(year, month - 2, 1);
+        return ymKey(d.getFullYear(), d.getMonth() + 1);
+      }
+
       function formatPeriod(year, month) {
         return (MONTH_NAMES[month - 1] || month) + ' ' + year;
       }
@@ -385,7 +390,7 @@
       }
 
       function fmtVal(val) {
-        if (val === null || val === undefined || val === '') return `<span class="text-slate-500 italic">${NO_DATA}</span>`;
+        if (val === null || val === undefined || val === '') return `<span class="text-[var(--text-muted)] italic">${NO_DATA}</span>`;
         return Number(val).toLocaleString();
       }
 
@@ -568,22 +573,31 @@
           { key: 'directions', label: 'Directions', topic: 'topic-directions', desc: 'Route requests to garage' }
         ];
 
+        const momYm = prevMonthYm(state.selectedYear, state.selectedMonth);
+        const momRow = getMonthSummaryOrNull(momYm);
+
         document.getElementById('overviewKpis').innerHTML = mainMetrics.map(m => {
           const c = cur ? Number(cur[m.key] ?? 0) : null;
           const p = prev ? Number(prev[m.key] ?? 0) : null;
-          const d = pctDelta(c, p);
+          const pm = momRow ? Number(momRow[m.key] ?? 0) : null;
+          const dYoy = pctDelta(c, p);
+          const dMom = pctDelta(c, pm);
           return `
-            <div class="rounded-xl surface-card topic-card ${m.topic} p-4 space-y-2">
-              <div class="flex items-center justify-between gap-2">
+            <div class="rounded-xl surface-card topic-card ${m.topic} p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
                 <div>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold topic-pill">${m.label}</span>
                   <div class="text-[11px] text-[var(--text-muted)] mt-1">${m.desc}</div>
                 </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d.cls} shrink-0">${d.text === NO_DATA ? NO_DATA : d.text + ' YoY'}</span>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full border tabular-nums ${dYoy.cls}">${dYoy.text === NO_DATA ? NO_DATA + ' YoY' : dYoy.text + ' YoY'}</span>
+                  <span class="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full border tabular-nums ${dMom.cls}">${dMom.text === NO_DATA ? NO_DATA + ' MoM' : dMom.text + ' MoM'}</span>
+                </div>
               </div>
               <div class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums topic-value">${fmtVal(c)}</div>
-              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">
-                Prev year (${prevYm}): <strong class="text-[var(--text-primary)]">${fmtVal(p)}</strong>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>YoY (${prevYm}): <strong class="text-[var(--text-primary)]">${fmtVal(p)}</strong></span>
+                <span>MoM (${momYm}): <strong class="text-[var(--text-primary)]">${fmtVal(pm)}</strong></span>
               </div>
             </div>
           `;
@@ -685,7 +699,7 @@
             <td class="py-2 px-3 text-right">${fmtVal(r.calls)}</td>
             <td class="py-2 px-3 text-right">${fmtVal(r.directions)}</td>
           </tr>
-        `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
+        `).join('') : `<tr><td colspan="4" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         const winMode = state.yearOverlapWindow === '12m' ? '12m' : '6m';
         document.querySelectorAll('.yoy-win-btn').forEach(b => {
@@ -715,7 +729,14 @@
           if (y) availYearsSet.add(y);
         });
         const availYears = Array.from(availYearsSet).sort((a, b) => a - b);
-        const yearPalette = ['#6c7686', '#9aa3b2', '#2f80ed', '#14b8a6', '#d97706'];
+        const yearColorMap = {
+          2023: '#8b5cf6',
+          2024: '#14b8a6',
+          2025: '#f59e0b',
+          2026: '#2563eb',
+          2027: '#ec4899'
+        };
+        const fallbackPalette = ['#6366f1', '#10b981', '#f97316', '#06b6d4', '#e11d48'];
         const ymk = state.yearOverlapMetric;
 
         const yearDatasets = availYears.map((yr, idx) => {
@@ -726,11 +747,12 @@
             return row ? Number(row[ymk] ?? 0) : null;
           });
           const isCurrentYear = yr === state.selectedYear;
+          const yrColor = yearColorMap[yr] || fallbackPalette[idx % fallbackPalette.length];
           return {
             type: 'line',
             label: String(yr),
             data: series,
-            borderColor: isCurrentYear ? '#2f80ed' : yearPalette[idx % yearPalette.length],
+            borderColor: yrColor,
             backgroundColor: 'transparent',
             borderWidth: isCurrentYear ? 2.5 : 1.75,
             borderDash: isCurrentYear ? [] : [5, 4],
@@ -765,16 +787,23 @@
           ['Mobile Maps', cur?.mobileMaps ?? null, prev?.mobileMaps ?? null, 'topic-mobile-maps'],
           ['Mobile Search', cur?.mobileSearch ?? null, prev?.mobileSearch ?? null, 'topic-mobile-search']
         ];
+        const momBreakout = getMonthSummaryOrNull(prevMonthYm(state.selectedYear, state.selectedMonth));
+        const bKeyMap = { 'Desktop Maps': 'desktopMaps', 'Desktop Search': 'desktopSearch', 'Mobile Maps': 'mobileMaps', 'Mobile Search': 'mobileSearch' };
         document.getElementById('breakoutKpis').innerHTML = bCards.map(([label, c, p, topic]) => {
-          const d = pctDelta(c, p);
+          const pm = momBreakout ? Number(momBreakout[bKeyMap[label]] ?? 0) : null;
+          const dYoy = pctDelta(c, p);
+          const dMom = pctDelta(c, pm);
           return `
-            <div class="rounded-xl surface-card topic-card ${topic} p-3.5">
-              <div class="flex items-center justify-between gap-1">
+            <div class="rounded-xl surface-card topic-card ${topic} p-3.5 space-y-1.5">
+              <div class="flex items-start justify-between gap-1">
                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold topic-pill">${label}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
+                <div class="flex flex-col items-end gap-0.5">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full border tabular-nums ${dYoy.cls}">${dYoy.text === NO_DATA ? NO_DATA : dYoy.text + ' YoY'}</span>
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full border tabular-nums ${dMom.cls}">${dMom.text === NO_DATA ? NO_DATA : dMom.text + ' MoM'}</span>
+                </div>
               </div>
-              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums topic-value">${fmtVal(c)}</div>
-              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Prev yr: ${fmtVal(p)}</div>
+              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums topic-value">${fmtVal(c)}</div>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">YoY: ${fmtVal(p)} • MoM: ${fmtVal(pm)}</div>
             </div>
           `;
         }).join('');
@@ -812,7 +841,7 @@
             <td class="py-2 px-3 text-right">${fmtVal(r.mobileSearch)}</td>
             <td class="py-2 px-3 text-right font-semibold">${fmtVal(r.impressions)}</td>
           </tr>
-        `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
+        `).join('') : `<tr><td colspan="6" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         const oCards = [
           ['Website Clicks', cur?.clicks ?? null, prev?.clicks ?? null, 'topic-clicks'],
@@ -820,16 +849,23 @@
           ['Bookings', cur?.bookings ?? null, prev?.bookings ?? null, 'topic-bookings'],
           ['Menu Clicks', cur?.menuClicks ?? null, prev?.menuClicks ?? null, 'topic-menu']
         ];
+        const momOther = getMonthSummaryOrNull(prevMonthYm(state.selectedYear, state.selectedMonth));
+        const oKeyMap = { 'Website Clicks': 'clicks', 'Messages': 'messages', 'Bookings': 'bookings', 'Menu Clicks': 'menuClicks' };
         document.getElementById('otherKpis').innerHTML = oCards.map(([label, c, p, topic]) => {
-          const d = pctDelta(c, p);
+          const pm = momOther ? Number(momOther[oKeyMap[label]] ?? 0) : null;
+          const dYoy = pctDelta(c, p);
+          const dMom = pctDelta(c, pm);
           return `
-            <div class="rounded-xl surface-card topic-card ${topic} p-3.5">
-              <div class="flex items-center justify-between gap-1">
+            <div class="rounded-xl surface-card topic-card ${topic} p-3.5 space-y-1.5">
+              <div class="flex items-start justify-between gap-1">
                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold topic-pill">${label}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
+                <div class="flex flex-col items-end gap-0.5">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full border tabular-nums ${dYoy.cls}">${dYoy.text === NO_DATA ? NO_DATA : dYoy.text + ' YoY'}</span>
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full border tabular-nums ${dMom.cls}">${dMom.text === NO_DATA ? NO_DATA : dMom.text + ' MoM'}</span>
+                </div>
               </div>
-              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums topic-value">${fmtVal(c)}</div>
-              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Prev yr: ${fmtVal(p)}</div>
+              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums topic-value">${fmtVal(c)}</div>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">YoY: ${fmtVal(p)} • MoM: ${fmtVal(pm)}</div>
             </div>
           `;
         }).join('');
@@ -866,7 +902,7 @@
             <td class="py-2 px-3 text-right">${fmtVal(r.bookings)}</td>
             <td class="py-2 px-3 text-right">${fmtVal(r.menuClicks)}</td>
           </tr>
-        `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
+        `).join('') : `<tr><td colspan="5" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         function normalizeKwMonth(raw) {
           if (!raw) return '';
@@ -914,14 +950,14 @@
                 <td class="py-2 px-3 text-right">${k.impressions.toLocaleString()}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="3" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
+          : `<tr><td colspan="3" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
           <div class="rounded-2xl surface-card p-4">
-            <div class="text-xs font-mono text-slate-400">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
+            <div class="text-xs font-mono text-[var(--text-secondary)]">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
             <pre class="text-xs mt-1 whitespace-pre-wrap break-words">${l.Details || l.details || JSON.stringify(l)}</pre>
           </div>
-        `).join('') : '<div class="rounded-2xl surface-card p-6 text-center text-slate-400">No logs yet.</div>';
+        `).join('') : '<div class="rounded-2xl surface-card p-6 text-center text-[var(--text-secondary)]">No logs yet.</div>';
       }
 
       document.getElementById('btnThemeToggle').onclick = () => {
