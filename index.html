@@ -24,35 +24,66 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
+    :root {
+      --bg-canvas: #111317;
+      --bg-panel: #171a20;
+      --bg-panel-alt: #12151a;
+      --border-hairline: #272c36;
+      --border-subtle: #1f242d;
+      --text-primary: #e6e9ef;
+      --text-secondary: #9aa3b2;
+      --text-muted: #6c7686;
+      --accent-primary: #2f80ed;
+      --accent-soft: rgba(47, 128, 237, 0.14);
+      --pos: #27ae60;
+      --neg: #eb5757;
+    }
     * { box-sizing: border-box; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; letter-spacing: -0.01em; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      letter-spacing: -0.005em;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .surface-card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
     }
     .surface-sub {
-      background: rgba(9, 14, 26, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.11);
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+    }
+    .seg-btn {
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-panel-alt);
+      color: var(--text-secondary);
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .seg-btn:hover { color: var(--text-primary); border-color: #384050; }
+    .seg-btn-active {
+      background-color: var(--accent-soft);
+      color: #6aa6f8;
+      border-color: rgba(47, 128, 237, 0.45);
+      font-weight: 600;
     }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 overflow-x-hidden">
   <div id="app" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-navy-950/90 backdrop-blur-md">
+    <header class="sticky top-0 z-30 border-b border-[#272c36] bg-[#111317]/95 backdrop-blur-sm">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xs font-bold tracking-wider shrink-0">GBP</div>
+          <div class="w-9 h-9 rounded bg-[#1d2430] border border-[#2f3848] text-[#e6e9ef] flex items-center justify-center text-[11px] font-semibold tracking-wider shrink-0">GBP</div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Daily Performance • YoY &amp; 2-Year Comparison • Breakout</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer">Sync Data</button>
-          <button id="btnResetCache" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Clear Cache</button>
-          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Export CSV</button>
+          <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
+          <button id="btnResetCache" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[#171a20] text-[#c8d0dc] border border-[#272c36] hover:border-[#3b4354] cursor-pointer">Clear Cache</button>
+          <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[#171a20] text-[#c8d0dc] border border-[#272c36] hover:border-[#3b4354] cursor-pointer">Export CSV</button>
         </div>
       </div>
     </header>
@@ -87,11 +118,11 @@
       <section id="tab-overview" class="space-y-5">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-sm font-bold text-slate-200">
-            Selected Month: <span id="activePeriodLabel" class="text-gold-400">—</span>
+            Selected Month: <span id="activePeriodLabel" class="text-[#e6e9ef]">—</span>
           </h2>
           <div class="flex items-center gap-2 text-[11px] text-slate-400">
-            <span class="inline-block w-3 h-0.5 bg-gold-500"></span> Current
-            <span class="inline-block w-3 h-0.5 bg-slate-400 ml-2"></span> Prior Year
+            <span class="inline-block w-3 h-0.5 bg-[#2f80ed]"></span> Current
+            <span class="inline-block w-3 h-0.5 bg-[#7c8798] ml-2"></span> Prior Year
           </div>
         </div>
 
@@ -140,13 +171,19 @@
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 class="text-sm font-bold text-slate-200">Year-Wise 12-Month Overlap</h3>
-              <p class="text-[11px] text-slate-400">Jan–Dec comparison across available years (2024, 2025, 2026)</p>
+              <h3 id="yoyTitle" class="text-sm font-semibold text-[#e6e9ef]">Year-Wise Overlap (6M)</h3>
+              <p id="yoySubtitle" class="text-[11px] text-[#9aa3b2]">Rolling 6-month window comparison across available years</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button data-yoy-metric="impressions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 cursor-pointer">Impressions</button>
-              <button data-yoy-metric="calls" type="button" class="yoy-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Calls</button>
-              <button data-yoy-metric="directions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Directions</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1">
+                <button data-window="6m" type="button" class="yoy-win-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn seg-btn-active">6M</button>
+                <button data-window="12m" type="button" class="yoy-win-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">12M</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button data-yoy-metric="impressions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn seg-btn-active">Impressions</button>
+                <button data-yoy-metric="calls" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">Calls</button>
+                <button data-yoy-metric="directions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">Directions</button>
+              </div>
             </div>
           </div>
           <div class="relative h-80 w-full"><canvas id="yearOverlapChart"></canvas></div>
@@ -204,7 +241,7 @@
       <section id="tab-keywords" class="hidden space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold text-slate-200">
-            Keywords for <span id="kwPeriodLabel" class="text-gold-400">—</span> (Descending by Impressions)
+            Keywords for <span id="kwPeriodLabel" class="text-[#e6e9ef]">—</span> (Descending by Impressions)
           </h3>
         </div>
         <div class="rounded-xl surface-card p-4 overflow-x-auto">
@@ -224,7 +261,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v8_smooth_pro';
+      const STORAGE_KEY = 'gbp_monitor_sg_v9_analytics_6m';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -233,6 +270,7 @@
         activeTab: 'overview',
         overviewMetric: 'impressions',
         yearOverlapMetric: 'impressions',
+        yearOverlapWindow: '6m',
         selectedMonth: new Date().getMonth() + 1,
         selectedYear: new Date().getFullYear(),
         lastSync: 'Not synced yet',
@@ -332,7 +370,7 @@
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
           b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ' +
-            (on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700');
+            (on ? 'bg-[#2f80ed] text-white border border-[#2f80ed]' : 'bg-[#171a20] text-[#9aa3b2] border border-[#272c36] hover:text-[#e6e9ef]');
         });
         ['overview', 'breakout', 'other', 'keywords', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -455,9 +493,9 @@
         const prevDaily = getDailyForMonth(prevYm);
 
         const mainMetrics = [
-          { key: 'impressions', label: 'Impressions', color: 'text-gold-400' },
-          { key: 'calls', label: 'Calls', color: 'text-purple-400' },
-          { key: 'directions', label: 'Directions', color: 'text-emerald-400' }
+          { key: 'impressions', label: 'Impressions', color: 'text-[#e6e9ef]' },
+          { key: 'calls', label: 'Calls', color: 'text-[#6aa6f8]' },
+          { key: 'directions', label: 'Directions', color: 'text-[#27ae60]' }
         ];
 
         document.getElementById('overviewKpis').innerHTML = mainMetrics.map(m => {
@@ -501,7 +539,7 @@
         document.querySelectorAll('.ov-metric-btn').forEach(b => {
           const on = b.dataset.metric === state.overviewMetric;
           b.className = 'ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer ' +
-            (on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-800 text-slate-300');
+            (on ? 'font-semibold seg-btn-active' : 'seg-btn');
         });
 
         const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
@@ -512,7 +550,7 @@
         prevDaily.forEach(d => { prevByDay[d.date.slice(8, 10)] = d; });
 
         const mk = state.overviewMetric;
-        const colorMap = { impressions: '#f59e0b', calls: '#a855f7', directions: '#10b981' };
+        const colorMap = { impressions: '#2f80ed', calls: '#14b8a6', directions: '#d97706' };
 
         const ovCtx = document.getElementById('overviewChart').getContext('2d');
         const ovGrad = ovCtx.createLinearGradient(0, 0, 0, 280);
@@ -576,11 +614,27 @@
           </tr>
         `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
 
+        const winMode = state.yearOverlapWindow === '12m' ? '12m' : '6m';
+        document.querySelectorAll('.yoy-win-btn').forEach(b => {
+          const on = b.dataset.window === winMode;
+          b.className = 'yoy-win-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn ' + (on ? 'seg-btn-active' : '');
+        });
         document.querySelectorAll('.yoy-metric-btn').forEach(b => {
           const on = b.dataset.yoyMetric === state.yearOverlapMetric;
-          b.className = 'yoy-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer ' +
-            (on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-800 text-slate-300');
+          b.className = 'yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn ' + (on ? 'seg-btn-active' : '');
         });
+
+        const windowMonths = winMode === '12m'
+          ? Array.from({ length: 12 }, (_, i) => i + 1)
+          : Array.from({ length: 6 }, (_, i) => ((state.selectedMonth - 1 - (5 - i) + 120) % 12) + 1);
+        const windowLabels = windowMonths.map(m => MONTH_NAMES[m - 1]);
+
+        document.getElementById('yoyTitle').textContent = winMode === '12m'
+          ? 'Year-Wise Overlap (12M)'
+          : 'Year-Wise Overlap (6M)';
+        document.getElementById('yoySubtitle').textContent = winMode === '12m'
+          ? 'Jan–Dec comparison across available years'
+          : `6-month window ending ${MONTH_NAMES[state.selectedMonth - 1]} across available years`;
 
         const availYearsSet = new Set([2024, 2025, 2026]);
         (state.months || []).forEach(m => {
@@ -588,12 +642,13 @@
           if (y) availYearsSet.add(y);
         });
         const availYears = Array.from(availYearsSet).sort((a, b) => a - b);
-        const yearPalette = ['#38bdf8', '#94a3b8', '#f59e0b', '#10b981', '#a855f7'];
+        const yearPalette = ['#6c7686', '#9aa3b2', '#2f80ed', '#14b8a6', '#d97706'];
         const ymk = state.yearOverlapMetric;
 
         const yearDatasets = availYears.map((yr, idx) => {
-          const series = MONTH_NAMES.map((_, mIdx) => {
-            const key = ymKey(yr, mIdx + 1);
+          const series = windowMonths.map(mNum => {
+            const adjYear = (winMode === '6m' && mNum > state.selectedMonth) ? yr - 1 : yr;
+            const key = ymKey(adjYear, mNum);
             const row = getMonthSummaryOrNull(key);
             return row ? Number(row[ymk] ?? 0) : null;
           });
@@ -602,9 +657,9 @@
             type: 'line',
             label: String(yr),
             data: series,
-            borderColor: yearPalette[idx % yearPalette.length],
+            borderColor: isCurrentYear ? '#2f80ed' : yearPalette[idx % yearPalette.length],
             backgroundColor: 'transparent',
-            borderWidth: isCurrentYear ? 2.5 : 1.85,
+            borderWidth: isCurrentYear ? 2.5 : 1.75,
             borderDash: isCurrentYear ? [] : [5, 4],
             tension: 0.36,
             cubicInterpolationMode: 'monotone',
@@ -616,7 +671,7 @@
 
         if (yearOverlapChart) yearOverlapChart.destroy();
         yearOverlapChart = new Chart(document.getElementById('yearOverlapChart').getContext('2d'), {
-          data: { labels: MONTH_NAMES, datasets: yearDatasets },
+          data: { labels: windowLabels, datasets: yearDatasets },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -828,6 +883,11 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
       document.querySelectorAll('.ov-metric-btn').forEach(b => b.onclick = () => {
         state.overviewMetric = b.dataset.metric;
+        save();
+        render();
+      });
+      document.querySelectorAll('.yoy-win-btn').forEach(b => b.onclick = () => {
+        state.yearOverlapWindow = b.dataset.window;
         save();
         render();
       });
