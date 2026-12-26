@@ -3,81 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GBP Monitor — Stars Garage (2-Year Analytics & Reputation)</title>
-
-  <!-- Inter Font -->
+  <title>GBP Monitor — Stars Garage (2-Year Analytics &amp; Reputation)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
-            navy: {
-              950: '#070b14',
-              900: '#0f172a',
-              800: '#162038',
-              700: '#1e293b',
-            },
-            gold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            },
-          },
-        },
-      },
+            navy: { 950: '#070b14', 900: '#0f172a', 800: '#162038', 700: '#1e293b' },
+            gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
     };
   </script>
-
-  <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(217, 119, 6, 0.65); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
   <div id="app" class="min-h-screen flex flex-col">
-    <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-navy-950/90 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold shadow-lg shadow-amber-600/20 shrink-0">
-            GBP
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold shadow-lg shadow-amber-600/20 shrink-0">GBP</div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-              <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                Demo 2-Year Data
+              <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live Proxy Mode
               </span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-              Project 941606529763 • Case 6-6625000041624 • Dec 2024 – Dec 2026
-            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Project 941606529763 • Case 6-6625000041624 • Dec 2024 – Dec 2026</p>
           </div>
         </div>
-
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnOpenProxyModal" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
-            <span>Apps Script Proxy</span>
-          </button>
+          <button id="btnOpenProxyModal" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Apps Script Proxy</button>
           <button id="btnSyncNow" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-navy-950 shadow-md shadow-amber-600/20 transition flex items-center gap-1.5">
             <span id="syncSpinner" class="hidden w-3.5 h-3.5 border-2 border-navy-950 border-t-transparent rounded-full animate-spin"></span>
             <span id="syncLabel">Sync Data</span>
@@ -89,40 +58,30 @@
       </div>
     </header>
 
-    <!-- Toast Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
-    <!-- Main Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-
-      <!-- Quota / Pending Cooldown Banner -->
       <div id="quotaBanner" class="rounded-2xl border border-amber-500/40 bg-amber-500/10 dark:bg-amber-950/40 p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
         <div class="flex items-center gap-2.5">
           <span class="px-2 py-0.5 rounded-md bg-amber-500 text-navy-950 text-[11px] font-extrabold shrink-0">QUOTA</span>
-          <span class="text-amber-900 dark:text-amber-200">
-            Reviews API at <strong>0 QPM</strong> (Case <code class="font-mono">6-6625000041624</code> pending; 6h cooldown active on 403/429). Profile snapshots &amp; Web App remain live.
-          </span>
+          <span class="text-amber-900 dark:text-amber-200">Reviews API at <strong>0 QPM</strong> (Case <code class="font-mono">6-6625000041624</code> pending; 6h cooldown active on 403/429).</span>
         </div>
         <button id="btnDismissQuota" type="button" class="text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline self-end sm:self-center">Dismiss</button>
       </div>
 
-      <!-- Low Rating Alert Banner -->
       <div id="lowRatingBanner" class="hidden rounded-2xl border border-rose-500/40 bg-rose-500/10 dark:bg-rose-950/50 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start sm:items-center gap-3">
           <span class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold shrink-0">ALERT</span>
           <p id="lowRatingText" class="text-xs sm:text-sm text-rose-800 dark:text-rose-200 font-medium"></p>
         </div>
-        <button id="btnJumpUnreplied" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shrink-0 transition">
-          Review Unreplied
-        </button>
+        <button id="btnJumpUnreplied" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shrink-0 transition">Review Unreplied</button>
       </div>
 
-      <!-- Rating Goal Calculator (Stars Garage) -->
       <section class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold">Rating &amp; Goal Calculator</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Consecutive 5-star reviews needed to reach your target rating (persisted locally).</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Consecutive 5-star reviews needed to reach your target rating.</p>
           </div>
           <span id="ratingGoalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-gold-500/20 text-amber-600 dark:text-amber-400 tabular-nums">—</span>
         </div>
@@ -149,765 +108,278 @@
         </div>
       </section>
 
-      <!-- Live API / Proxy Connection Panel -->
       <section class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
-              <span>Live API / Proxy Connection</span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300">Apps Script Web App • 30D/90D Chunked Sync</span>
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Connect your GBP-Monitor Apps Script Web App URL or import CSV/JSON exports.</p>
+            <h2 class="text-sm sm:text-base font-bold">Live API / Proxy Connection</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Hardcoded Apps Script Web App URL + JSON/JSONP sync.</p>
           </div>
           <div class="flex items-center gap-2 bg-slate-100 dark:bg-navy-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <button id="modeDemoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gold-500 text-navy-950">Demo 2Y</button>
-            <button id="modeLiveBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300">Live Proxy</button>
+            <button id="modeDemoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300">Demo 2Y</button>
+            <button id="modeLiveBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gold-500 text-navy-950">Live Proxy</button>
           </div>
         </div>
-
         <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5">
-          <div class="lg:col-span-5">
+          <div class="lg:col-span-6">
             <label for="proxyUrlInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Apps Script Web App / Proxy URL</label>
-            <input id="proxyUrlInput" type="url" value="https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <input id="proxyUrlInput" type="url" value="https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
           </div>
           <div class="lg:col-span-3">
-            <label for="bearerTokenInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">OAuth Bearer Token (Optional)</label>
-            <input id="bearerTokenInput" type="password" placeholder="ya29.a0..." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
-          </div>
-          <div class="lg:col-span-2">
             <label for="accountIdInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Account ID</label>
-            <input id="accountIdInput" type="text" value="accounts/115554936760851204359" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <input id="accountIdInput" type="text" value="accounts/115554936760851204359" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
           </div>
-          <div class="lg:col-span-2">
+          <div class="lg:col-span-3">
             <label for="locationIdInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Location ID</label>
-            <input id="locationIdInput" type="text" value="locations/4824961629367485155" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <input id="locationIdInput" type="text" value="locations/4824961629367485155" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
           </div>
         </div>
-
         <div class="px-4 sm:px-5 pb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div id="syncStatusText" class="flex items-center gap-2">
-            <span>Last sync: <strong id="lastSyncLabel" class="text-slate-700 dark:text-slate-200">Demo Baseline (Dec 2026)</strong></span>
-          </div>
+          <div>Last sync: <strong id="lastSyncLabel" class="text-slate-700 dark:text-slate-200">Demo Baseline (Dec 2026)</strong></div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button id="btnSaveConfig" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
-              Save Connection
-            </button>
-            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
-              Export JSON
-            </button>
-            <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
-              Export CSV
-            </button>
-            <label class="px-3 py-1.5 rounded-lg font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer transition">
-              Import CSV
-              <input id="csvImportInput" type="file" accept=".csv,text/csv" class="hidden" />
-            </label>
+            <button id="btnSaveConfig" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Save Connection</button>
+            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Export JSON</button>
+            <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-navy-900 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">Export CSV</button>
           </div>
         </div>
       </section>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Dashboard sections">
-        <button data-tab="analytics" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-gold-500 text-navy-950 shadow-sm transition">
-          2-Year Analytics
-        </button>
-        <button data-tab="reviews" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-gold-500/50 transition flex items-center gap-2">
+      <nav class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button data-tab="analytics" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-gold-500 text-navy-950 transition">2-Year Analytics</button>
+        <button data-tab="reviews" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 transition flex items-center gap-2">
           <span>Reviews Hub</span>
-          <span id="unrepliedCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold">0</span>
+          <span id="unrepliedCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-rose-500/15 text-rose-500 font-bold">0</span>
         </button>
-        <button data-tab="integrity" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-gold-500/50 transition">
-          Profile Integrity &amp; Log
-        </button>
+        <button data-tab="integrity" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 transition">Profile Integrity &amp; Log</button>
       </nav>
 
-      <!-- TAB 1: ANALYTICS -->
       <section id="tab-analytics" class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-3.5 sm:px-5">
-          <div class="flex items-center gap-1.5 flex-wrap" id="timeframeButtons">
-            <button data-tf="24M" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 dark:bg-gold-500 text-white dark:text-navy-950 transition">2Y (24M)</button>
-            <button data-tf="12M" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">1Y (12M)</button>
-            <button data-tf="6M" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">6M</button>
-            <button data-tf="90D" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">90D</button>
-            <button data-tf="30D" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">30D</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-tf="24M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-navy-950">2Y (24M)</button>
+            <button data-tf="12M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">1Y (12M)</button>
+            <button data-tf="6M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">6M</button>
+            <button data-tf="90D" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">90D</button>
+            <button data-tf="30D" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900">30D</button>
           </div>
-
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-medium">
-            <input id="yoyToggle" type="checkbox" class="sr-only peer" />
-            <div class="w-10 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-gold-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition peer-checked:translate-x-5"></div>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium">
+            <input id="yoyToggle" type="checkbox" class="accent-gold-500" />
             <span>YoY Comparison (2026 vs 2025)</span>
           </label>
         </div>
-
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" id="kpiGrid"></div>
-
         <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 id="mainChartTitle" class="text-sm sm:text-base font-bold">Profile Views (Search + Maps) &amp; Interactions</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Aggregated from daily GBP performance time series across selected window.</p>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <button id="chartTypeLine" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400">Line</button>
-              <button id="chartTypeBar" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300">Bar</button>
-            </div>
-          </div>
-          <div class="relative h-72 sm:h-80 w-full">
-            <canvas id="performanceChart"></canvas>
-          </div>
+          <div class="relative h-72 sm:h-80 w-full"><canvas id="performanceChart"></canvas></div>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-            <h3 class="text-sm sm:text-base font-bold mb-1">Keyword Impressions Trend</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Monthly impressions from searchkeywords/impressions/monthly.</p>
-            <div class="relative h-64 w-full">
-              <canvas id="keywordsChart"></canvas>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm sm:text-base font-bold">Search Keywords Table (2-Year Window)</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Top queries driving Stars Garage discovery.</p>
-              </div>
-              <input id="keywordSearchInput" type="text" placeholder="Filter keywords..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500 w-36 sm:w-48" />
-            </div>
-            <div class="overflow-x-auto max-h-64">
-              <table class="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead class="sticky top-0 bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300">
-                  <tr>
-                    <th class="py-2.5 px-3 rounded-tl-lg">Keyword</th>
-                    <th class="py-2.5 px-3 text-right">2Y Impressions</th>
-                    <th class="py-2.5 px-3 text-right">2026</th>
-                    <th class="py-2.5 px-3 text-right">2025</th>
-                    <th class="py-2.5 px-3 text-right rounded-tr-lg">YoY</th>
-                  </tr>
-                </thead>
-                <tbody id="keywordsTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-700/60 tabular-nums"></tbody>
-              </table>
-            </div>
-          </div>
+        <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300">
+              <tr><th class="py-2.5 px-3">Keyword</th><th class="py-2.5 px-3 text-right">2026</th><th class="py-2.5 px-3 text-right">2025</th></tr>
+            </thead>
+            <tbody id="keywordsTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-700/60 tabular-nums"></tbody>
+          </table>
         </div>
       </section>
 
-      <!-- TAB 2: REVIEWS HUB -->
-      <section id="tab-reviews" class="hidden space-y-4">
-        <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="reviewStarFilter" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700">
-              <option value="all">All Ratings</option>
-              <option value="5">5 Stars</option>
-              <option value="4">4 Stars</option>
-              <option value="3">3 Stars</option>
-              <option value="2">2 Stars</option>
-              <option value="1">1 Star</option>
-            </select>
-            <select id="reviewSentimentFilter" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700">
-              <option value="all">All Sentiments</option>
-              <option value="Positive">Positive</option>
-              <option value="Neutral">Neutral</option>
-              <option value="Negative">Negative</option>
-            </select>
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input id="reviewUnrepliedOnly" type="checkbox" class="accent-gold-500" />
-              <span>Unreplied Only</span>
-            </label>
-          </div>
-          <input id="reviewSearchInput" type="text" placeholder="Search reviewer or text..." class="px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 w-full sm:w-64" />
-        </div>
-        <div id="reviewsList" class="space-y-3"></div>
-      </section>
-
-      <!-- TAB 3: PROFILE INTEGRITY & LOG -->
-      <section id="tab-integrity" class="hidden space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-            <h3 class="text-sm font-bold mb-3">Profile Edit Alerts &amp; Logs</h3>
-            <div id="editAlertsList" class="space-y-2.5 text-xs sm:text-sm"></div>
-          </div>
-          <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-            <h3 class="text-sm font-bold mb-3">Customer Q&amp;A Tracker</h3>
-            <div id="qaList" class="space-y-2.5 text-xs sm:text-sm"></div>
-          </div>
-          <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-            <h3 class="text-sm font-bold mb-3">Recent Photo &amp; Media Uploads</h3>
-            <div id="mediaList" class="space-y-2.5 text-xs sm:text-sm"></div>
-          </div>
-        </div>
-      </section>
+      <section id="tab-reviews" class="hidden space-y-3"><div id="reviewsList"></div></section>
+      <section id="tab-integrity" class="hidden"><div id="editAlertsList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div></section>
     </main>
   </div>
 
-  <!-- Apps Script Proxy Modal -->
   <div id="proxyModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold">Google Apps Script Proxy Endpoint</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Add a JSON route to your existing Code.gs (e.g. ?action=dashboard) for GitHub Pages.</p>
-        </div>
-        <button id="btnCloseProxyModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-sm font-bold">✕</button>
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Code.gs JSON + JSONP Snippet</h3>
+        <button id="btnCloseProxyModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
       </div>
-      <div class="p-4 sm:p-5 overflow-auto flex-1">
-        <pre id="appsScriptCode" class="text-xs leading-relaxed p-4 rounded-xl bg-navy-950 text-amber-200 overflow-x-auto border border-slate-800"></pre>
-      </div>
-      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
-        <button id="btnCopyAppsScript" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 hover:bg-gold-400 text-navy-950 transition">
-          Copy Snippet
-        </button>
-      </div>
+      <div class="p-4"><pre id="appsScriptCode" class="text-xs p-4 rounded-xl bg-navy-950 text-amber-200 overflow-x-auto"></pre></div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_stars_garage_v1';
+      const STORAGE_KEY = 'gbp_monitor_sg_clean_v1';
       const GOAL_KEY = 'gbp_monitor_goal_v1';
-
-      const HARDCODED_CONFIG = {
+      const CONFIG = {
         proxyUrl: 'https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec',
-        bearerToken: '',
         accountId: 'accounts/115554936760851204359',
-        locationId: 'locations/4824961629367485155',
-        autoSyncOnLoad: true
+        locationId: 'locations/4824961629367485155'
       };
 
-      const REPLY_TEMPLATES = [
-        'Thank you for bringing Stars Garage your vehicle! We appreciate your feedback.',
-        'Thanks for the 5-star review! Our mechanics are always happy to help.',
-        'Sorry to hear about your experience. Please contact Stars Garage directly so we can resolve this.'
-      ];
-
-      const APPS_SCRIPT_SNIPPET = `// JSON + JSONP route inside Code.gs doGet(e) for GitHub Pages
-function doGet(e) {
+      const SNIPPET = `function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'dashboard') {
-    const payload = {
-      logs: getDashboardLogs(),
-      performance: getPerformanceSummary()
-    };
+    const payload = { logs: getDashboardLogs(), performance: getPerformanceSummary() };
     const json = JSON.stringify(payload);
     if (e.parameter.callback) {
-      return ContentService
-        .createTextOutput(e.parameter.callback + '(' + json + ');')
+      return ContentService.createTextOutput(e.parameter.callback + '(' + json + ');')
         .setMimeType(ContentService.MimeType.JAVASCRIPT);
     }
-    return ContentService
-      .createTextOutput(json)
-      .setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
   }
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('GBP Monitor — Stars Garage')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return HtmlService.createHtmlOutputFromFile('Index');
 }`;
 
-      function generateDemoDataset() {
-        const endDate = new Date('2026-12-25T00:00:00Z');
+      function demoData() {
         const daily = [];
+        const end = new Date('2026-12-25T00:00:00Z');
         for (let i = 729; i >= 0; i--) {
-          const d = new Date(endDate.getTime() - i * 86400000);
-          const iso = d.toISOString().slice(0, 10);
-          const growth = d.getUTCFullYear() === 2026 ? 1.15 : 1.0;
-          const seasonality = 1 + 0.16 * Math.sin((d.getUTCMonth() / 12) * Math.PI * 2);
-          const weekend = (d.getUTCDay() === 0 || d.getUTCDay() === 6) ? 1.12 : 1.0;
-          const noise = 0.86 + Math.random() * 0.28;
-
-          const searchViews = Math.round(120 * growth * seasonality * weekend * noise);
-          const mapsViews = Math.round(98 * growth * seasonality * weekend * noise);
+          const d = new Date(end.getTime() - i * 86400000);
+          const g = d.getUTCFullYear() === 2026 ? 1.15 : 1.0;
           daily.push({
-            date: iso,
-            searchViews,
-            mapsViews,
-            totalViews: searchViews + mapsViews,
-            calls: Math.round(16 * growth * seasonality * noise),
-            websiteClicks: Math.round(24 * growth * seasonality * noise),
-            directions: Math.round(31 * growth * seasonality * weekend * noise),
-            messages: Math.round(5 * growth * seasonality * noise)
+            date: d.toISOString().slice(0, 10),
+            totalViews: Math.round(210 * g),
+            calls: Math.round(16 * g),
+            websiteClicks: Math.round(24 * g),
+            directions: Math.round(31 * g),
+            messages: Math.round(5 * g)
           });
         }
-
-        const keywords = [
-          { keyword: 'auto repair near me', imp2025: 11800, imp2026: 13900 },
-          { keyword: 'car service alur', imp2025: 6400, imp2026: 7520 },
-          { keyword: 'mechanic garage kerala', imp2025: 4900, imp2026: 5610 },
-          { keyword: 'brake & alignment shop', imp2025: 3200, imp2026: 3840 },
-          { keyword: 'engine diagnostics open now', imp2025: 2700, imp2026: 3190 }
-        ];
-
-        const reviews = [
-          {
-            id: 'sg-1',
-            author: 'Arjun Krishnan',
-            rating: 2,
-            date: '2026-12-20',
-            sentiment: 'Negative',
-            comment: 'Waited longer than expected for oil change follow-up.',
-            reply: ''
-          },
-          {
-            id: 'sg-2',
-            author: 'Deepak Menon',
-            rating: 5,
-            date: '2026-12-15',
-            sentiment: 'Positive',
-            comment: 'Honest diagnostics and fair pricing at Stars Garage.',
-            reply: 'Thank you Deepak! Glad we could get you back on the road.'
-          },
-          {
-            id: 'sg-3',
-            author: 'Nikhil Nair',
-            rating: 4,
-            date: '2026-11-24',
-            sentiment: 'Neutral',
-            comment: 'Good suspension work; bay area gets busy on Saturdays.',
-            reply: ''
-          }
-        ];
-
-        const editAlerts = [
-          { title: 'Initial Baseline Saved', detail: 'locations/4824961629367485155 snapshot initialized', status: 'INIT', tone: 'emerald' },
-          { title: 'Reviews Cooldown Active', detail: 'Reviews skipped (403) while Case 6-6625000041624 is pending', status: '6h Cooldown', tone: 'amber' },
-          { title: 'Phone & Hours Check', detail: 'No unauthorized profile edits detected', status: 'Clean', tone: 'emerald' }
-        ];
-
-        const qaItems = [
-          { q: 'Do you handle wheel alignment and AC service?', a: 'Yes, by appointment or walk-in.', status: 'Answered' }
-        ];
-
-        const mediaItems = [
-          { label: 'Workshop Bay Photo', date: '2026-12-12', meta: '1,180 views' },
-          { label: 'Service Checklist Upload', date: '2026-10-08', meta: '740 views' }
-        ];
-
-        return { daily, keywords, reviews, editAlerts, qaItems, mediaItems };
+        return {
+          daily,
+          keywords: [
+            { keyword: 'auto repair near me', imp2025: 11800, imp2026: 13900 },
+            { keyword: 'car service alur', imp2025: 6400, imp2026: 7520 },
+            { keyword: 'mechanic garage kerala', imp2025: 4900, imp2026: 5610 }
+          ],
+          reviews: [
+            { id: '1', author: 'Arjun Krishnan', rating: 2, date: '2026-12-20', comment: 'Waited longer than expected.', reply: '' },
+            { id: '2', author: 'Deepak Menon', rating: 5, date: '2026-12-15', comment: 'Honest diagnostics at Stars Garage.', reply: 'Thank you!' }
+          ],
+          editAlerts: [
+            { title: 'Baseline Saved', detail: CONFIG.locationId, status: 'INIT' },
+            { title: 'Reviews Cooldown', detail: 'Case 6-6625000041624 pending', status: '6h' }
+          ]
+        };
       }
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.daily) && parsed.daily.length > 0) {
-              parsed.config = { ...HARDCODED_CONFIG, ...(parsed.config || {}) };
-              if (!parsed.config.proxyUrl) parsed.config.proxyUrl = HARDCODED_CONFIG.proxyUrl;
-              if (!parsed.config.accountId) parsed.config.accountId = HARDCODED_CONFIG.accountId;
-              if (!parsed.config.locationId) parsed.config.locationId = HARDCODED_CONFIG.locationId;
-              if (!parsed.mode) parsed.mode = 'live';
-              return parsed;
-            }
-          }
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (raw && Array.isArray(raw.daily) && raw.daily.length) return raw;
         } catch (_) {}
-        const demo = generateDemoDataset();
-        return {
-          mode: 'live',
-          config: { ...HARDCODED_CONFIG },
-          lastSync: 'Demo Baseline (Dec 2026)',
-          timeframe: '24M',
-          yoy: false,
-          chartType: 'line',
-          activeTab: 'analytics',
-          ...demo
-        };
+        return { mode: 'live', timeframe: '24M', yoy: false, activeTab: 'analytics', lastSync: 'Demo Baseline', config: { ...CONFIG }, ...demoData() };
       }
 
       let state = loadState();
-      let perfChart = null;
-      let kwChart = null;
+      let chart = null;
 
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-        catch (_) { showToast('Storage limit reached; export JSON.', 'error'); }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+
+      function toast(msg, kind = 'info') {
+        const c = document.getElementById('toastContainer');
+        const d = document.createElement('div');
+        d.className = 'pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-xl ' + (kind === 'error' ? 'bg-rose-600 text-white' : kind === 'success' ? 'bg-emerald-600 text-white' : 'bg-navy-950 text-amber-300 border border-gold-500/40');
+        d.textContent = msg;
+        c.appendChild(d);
+        setTimeout(() => d.remove(), 3200);
       }
 
-      function showToast(msg, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        const cls = type === 'error'
-          ? 'bg-rose-600 text-white'
-          : type === 'success'
-            ? 'bg-emerald-600 text-white'
-            : 'bg-navy-950 text-amber-300 border border-gold-500/40';
-        el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-xl ${cls}`;
-        el.textContent = msg;
-        container.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
-      }
-
-      function updateGoalCalculator() {
+      function updateGoal() {
         const cur = Math.min(5, Math.max(1, Number(document.getElementById('goalCurrentRating').value) || 4.6));
-        const total = Math.max(1, Math.floor(Number(document.getElementById('goalTotalReviews').value) || 1));
-        const target = Math.min(5, Math.max(cur, Number(document.getElementById('goalTargetRating').value) || 4.8));
-
-        try {
-          localStorage.setItem(GOAL_KEY, JSON.stringify({ cur, total, target }));
-        } catch (_) {}
-
-        let needed = 0;
-        if (target < 5 && cur < target) {
-          needed = Math.max(0, Math.ceil((target * total - cur * total) / (5 - target)));
-        } else if (target >= 5 && cur < 5) {
-          needed = 9999;
-        }
-
-        const out = document.getElementById('goalNeededOutput');
-        const badge = document.getElementById('ratingGoalBadge');
-        const bar = document.getElementById('goalProgressBar');
-
-        if (needed === 0) {
-          out.textContent = 'Reached';
-          badge.textContent = `${cur.toFixed(2)}★ ≥ ${target.toFixed(2)}★`;
-          bar.style.width = '100%';
-        } else if (needed >= 9999) {
-          out.textContent = '∞';
-          badge.textContent = '5.00★ requires 0 non-5★';
-          bar.style.width = '85%';
-        } else {
-          out.textContent = needed.toLocaleString();
-          badge.textContent = `${cur.toFixed(2)}★ → ${target.toFixed(2)}★`;
-          const pct = Math.min(100, Math.max(8, (total / (total + needed)) * 100));
-          bar.style.width = `${pct.toFixed(0)}%`;
-        }
+        const tot = Math.max(1, Number(document.getElementById('goalTotalReviews').value) || 184);
+        const tgt = Math.min(5, Math.max(cur, Number(document.getElementById('goalTargetRating').value) || 4.8));
+        try { localStorage.setItem(GOAL_KEY, JSON.stringify({ cur, tot, tgt })); } catch (_) {}
+        const needed = tgt < 5 && cur < tgt ? Math.max(0, Math.ceil((tgt * tot - cur * tot) / (5 - tgt))) : 0;
+        document.getElementById('goalNeededOutput').textContent = needed ? needed.toLocaleString() : 'Reached';
+        document.getElementById('ratingGoalBadge').textContent = cur.toFixed(2) + '★ → ' + tgt.toFixed(2) + '★';
+        document.getElementById('goalProgressBar').style.width = (needed ? Math.min(100, (tot / (tot + needed)) * 100) : 100) + '%';
       }
 
-      function loadGoalInputs() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(GOAL_KEY) || 'null');
-          if (raw) {
-            document.getElementById('goalCurrentRating').value = raw.cur ?? 4.6;
-            document.getElementById('goalTotalReviews').value = raw.total ?? 184;
-            document.getElementById('goalTargetRating').value = raw.target ?? 4.8;
-          }
-        } catch (_) {}
-        updateGoalCalculator();
-      }
-
-      function getFilteredDaily() {
-        const map = { '24M': 730, '12M': 365, '6M': 180, '90D': 90, '30D': 30 };
-        return state.daily.slice(-(map[state.timeframe] || 730));
-      }
-
-      function groupByMonth(rows) {
-        const m = new Map();
-        for (const r of rows) {
-          const ym = r.date.slice(0, 7);
-          if (!m.has(ym)) m.set(ym, { ym, views: 0, calls: 0, clicks: 0, directions: 0, messages: 0 });
-          const item = m.get(ym);
-          item.views += r.totalViews;
-          item.calls += r.calls;
-          item.clicks += r.websiteClicks;
-          item.directions += r.directions;
-          item.messages += r.messages;
-        }
-        return Array.from(m.values());
-      }
-
-      function calcYoY(cur, prev) {
-        if (!prev) return { text: '—', pos: true };
-        const pct = ((cur - prev) / prev) * 100;
-        return { text: `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}% YoY`, pos: pct >= 0 };
-      }
-
-      function renderKPIs() {
-        const cur = getFilteredDaily();
-        const prev = state.daily.slice(-(cur.length * 2), -cur.length);
-        const base = prev.length ? prev : cur.slice(0, Math.max(1, Math.floor(cur.length / 2)));
-        const sum = (arr, k) => arr.reduce((a, r) => a + (r[k] || 0), 0);
-
-        const cards = [
-          { label: 'Profile Views', val: sum(cur, 'totalViews'), prev: sum(base, 'totalViews') },
-          { label: 'Phone Calls', val: sum(cur, 'calls'), prev: sum(base, 'calls') },
-          { label: 'Website Clicks', val: sum(cur, 'websiteClicks'), prev: sum(base, 'websiteClicks') },
-          { label: 'Directions', val: sum(cur, 'directions'), prev: sum(base, 'directions') },
-          { label: 'Messages', val: sum(cur, 'messages'), prev: sum(base, 'messages') }
-        ];
-
-        document.getElementById('kpiGrid').innerHTML = cards.map(c => {
-          const d = calcYoY(c.val, c.prev);
-          return `
-            <div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${c.label}</p>
-              <p class="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">${c.val.toLocaleString()}</p>
-              <span class="inline-block mt-2 px-2 py-0.5 rounded-md text-[11px] font-bold ${d.pos ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">${d.text}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderCharts() {
-        const monthly = groupByMonth(getFilteredDaily());
-        const isDark = document.documentElement.classList.contains('dark');
-        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
-        const textColor = isDark ? '#cbd5e1' : '#334155';
-
-        const ctx = document.getElementById('performanceChart').getContext('2d');
-        if (perfChart) perfChart.destroy();
-
-        let labels = monthly.map(m => m.ym);
-        let datasets = [];
-
-        if (state.yoy) {
-          const m25 = groupByMonth(state.daily.filter(r => r.date.startsWith('2025-')));
-          const m26 = groupByMonth(state.daily.filter(r => r.date.startsWith('2026-')));
-          labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          datasets = [
-            { label: '2026 Views', data: labels.map((_, i) => m26[i]?.views || 0), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.25)', tension: 0.35, fill: state.chartType === 'line' },
-            { label: '2025 Views', data: labels.map((_, i) => m25[i]?.views || 0), borderColor: '#38bdf8', borderDash: [5, 5], tension: 0.35, fill: false }
-          ];
-        } else {
-          datasets = [
-            { label: 'Profile Views', data: monthly.map(m => m.views), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.22)', tension: 0.35, fill: state.chartType === 'line' },
-            { label: 'Website Clicks', data: monthly.map(m => m.clicks), borderColor: '#38bdf8', tension: 0.35 },
-            { label: 'Directions', data: monthly.map(m => m.directions), borderColor: '#10b981', tension: 0.35 },
-            { label: 'Calls', data: monthly.map(m => m.calls), borderColor: '#a855f7', tension: 0.35 },
-            { label: 'Messages', data: monthly.map(m => m.messages), borderColor: '#f43f5e', tension: 0.35 }
-          ];
-        }
-
-        perfChart = new Chart(ctx, {
-          type: state.chartType,
-          data: { labels, datasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { labels: { color: textColor, usePointStyle: true } } },
-            scales: {
-              x: { ticks: { color: textColor }, grid: { color: gridColor } },
-              y: { ticks: { color: textColor }, grid: { color: gridColor } }
-            }
-          }
-        });
-
-        const kwCtx = document.getElementById('keywordsChart').getContext('2d');
-        if (kwChart) kwChart.destroy();
-        const topKw = state.keywords.slice(0, 5);
-        kwChart = new Chart(kwCtx, {
-          type: 'bar',
-          data: {
-            labels: topKw.map(k => k.keyword.split(' ').slice(0, 2).join(' ')),
-            datasets: [
-              { label: '2025', data: topKw.map(k => k.imp2025), backgroundColor: 'rgba(148,163,184,0.65)', borderRadius: 6 },
-              { label: '2026', data: topKw.map(k => k.imp2026), backgroundColor: '#d97706', borderRadius: 6 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: textColor } } },
-            scales: {
-              x: { ticks: { color: textColor }, grid: { display: false } },
-              y: { ticks: { color: textColor }, grid: { color: gridColor } }
-            }
-          }
-        });
-      }
-
-      function renderKeywordsTable() {
-        const q = (document.getElementById('keywordSearchInput').value || '').toLowerCase().trim();
-        const rows = state.keywords.filter(k => k.keyword.toLowerCase().includes(q));
-        document.getElementById('keywordsTableBody').innerHTML = rows.map(k => {
-          const d = calcYoY(k.imp2026, k.imp2025);
-          return `
-            <tr class="hover:bg-slate-50 dark:hover:bg-navy-900/50">
-              <td class="py-2.5 px-3 font-medium">${k.keyword}</td>
-              <td class="py-2.5 px-3 text-right font-semibold">${(k.imp2025 + k.imp2026).toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right">${k.imp2026.toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${k.imp2025.toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right font-semibold ${d.pos ? 'text-emerald-500' : 'text-rose-500'}">${d.text}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      function renderReviews() {
-        const starVal = document.getElementById('reviewStarFilter').value;
-        const sentVal = document.getElementById('reviewSentimentFilter').value;
-        const unrepliedOnly = document.getElementById('reviewUnrepliedOnly').checked;
-        const search = (document.getElementById('reviewSearchInput').value || '').toLowerCase().trim();
-
-        const unreplied = state.reviews.filter(r => !r.reply);
-        document.getElementById('unrepliedCountBadge').textContent = unreplied.length;
-
-        const low = state.reviews.filter(r => r.rating <= 2 && !r.reply);
-        const banner = document.getElementById('lowRatingBanner');
-        if (low.length) {
-          banner.classList.remove('hidden');
-          document.getElementById('lowRatingText').textContent = `${low.length} low-rating review(s) (≤ 2★) awaiting reply — ${low[0].author} (${low[0].date}).`;
-        } else {
-          banner.classList.add('hidden');
-        }
-
-        const filtered = state.reviews.filter(r => {
-          if (starVal !== 'all' && String(r.rating) !== starVal) return false;
-          if (sentVal !== 'all' && r.sentiment !== sentVal) return false;
-          if (unrepliedOnly && r.reply) return false;
-          if (search && !(r.author.toLowerCase().includes(search) || r.comment.toLowerCase().includes(search))) return false;
-          return true;
-        });
-
-        const list = document.getElementById('reviewsList');
-        if (!filtered.length) {
-          list.innerHTML = '<div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">No reviews match filters.</div>';
-          return;
-        }
-
-        list.innerHTML = filtered.map(r => {
-          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-          const sentCls = r.sentiment === 'Positive'
-            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            : r.sentiment === 'Negative'
-              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
-
-          return `
-            <article class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <span class="font-bold text-sm">${r.author}</span>
-                  <span class="text-amber-400 text-sm">${stars}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${sentCls}">${r.sentiment}</span>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">${r.date}</span>
-              </div>
-              <p class="text-sm text-slate-700 dark:text-slate-200">${r.comment}</p>
-              ${r.reply
-                ? `<div class="rounded-xl bg-slate-50 dark:bg-navy-900 border-l-4 border-gold-500 p-3 text-xs sm:text-sm"><span class="font-bold text-amber-600 dark:text-amber-400">Owner Reply:</span> ${r.reply}</div>`
-                : `<div class="space-y-2 pt-1">
-                     <div class="flex flex-wrap gap-1.5">
-                       ${REPLY_TEMPLATES.map((_, i) => `<button type="button" data-tpl-rev="${r.id}" data-tpl-idx="${i}" class="tpl-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-700">Template ${i + 1}</button>`).join('')}
-                     </div>
-                     <div class="flex flex-col sm:flex-row gap-2">
-                       <input id="reply-input-${r.id}" type="text" placeholder="Write a response..." class="flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700" />
-                       <button type="button" data-reply-id="${r.id}" class="send-reply-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 hover:bg-gold-400 text-navy-950 transition">Post Reply</button>
-                     </div>
-                   </div>`
-              }
-            </article>
-          `;
-        }).join('');
-
-        list.querySelectorAll('.tpl-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const inp = document.getElementById(`reply-input-${btn.dataset.tplRev}`);
-            if (inp) inp.value = REPLY_TEMPLATES[Number(btn.dataset.tplIdx)];
-          });
-        });
-
-        list.querySelectorAll('.send-reply-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const inp = document.getElementById(`reply-input-${btn.dataset.replyId}`);
-            const text = (inp?.value || '').trim();
-            if (!text) return showToast('Enter a reply first.', 'error');
-            const rev = state.reviews.find(x => x.id === btn.dataset.replyId);
-            if (rev) {
-              rev.reply = text;
-              saveState();
-              renderReviews();
-              showToast('Reply saved locally.', 'success');
-            }
-          });
-        });
-      }
-
-      function renderIntegrity() {
-        document.getElementById('editAlertsList').innerHTML = state.editAlerts.map(a => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold">${a.title}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded ${a.tone === 'amber' ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'}">${a.status}</span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${a.detail}</p>
-          </div>
-        `).join('');
-
-        document.getElementById('qaList').innerHTML = state.qaItems.map(q => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700">
-            <p class="font-semibold">${q.q}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${q.a}</p>
-          </div>
-        `).join('');
-
-        document.getElementById('mediaList').innerHTML = state.mediaItems.map(m => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-            <div>
-              <p class="font-semibold">${m.label}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${m.date}</p>
-            </div>
-            <span class="text-xs font-bold text-amber-500 tabular-nums">${m.meta}</span>
-          </div>
-        `).join('');
-      }
-
-      function syncConfigInputs() {
-        document.getElementById('proxyUrlInput').value = state.config.proxyUrl || HARDCODED_CONFIG.proxyUrl;
-        document.getElementById('bearerTokenInput').value = state.config.bearerToken || '';
-        document.getElementById('accountIdInput').value = state.config.accountId || 'accounts/115554936760851204359';
-        document.getElementById('locationIdInput').value = state.config.locationId || 'locations/4824961629367485155';
-        document.getElementById('lastSyncLabel').textContent = state.lastSync || 'Not synced';
-
-        const badge = document.getElementById('modeBadge');
-        const demoBtn = document.getElementById('modeDemoBtn');
-        const liveBtn = document.getElementById('modeLiveBtn');
-        if (state.mode === 'live') {
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live Proxy Mode';
-          liveBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gold-500 text-navy-950';
-          demoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
-        } else {
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Demo 2-Year Data';
-          demoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gold-500 text-navy-950';
-          liveBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
-        }
-      }
-
-      function setActiveTab(tab) {
+      function setTab(tab) {
         state.activeTab = tab;
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          const active = btn.dataset.tab === tab;
-          btn.classList.toggle('bg-gold-500', active);
-          btn.classList.toggle('text-navy-950', active);
-          btn.classList.toggle('bg-white', !active);
-          btn.classList.toggle('dark:bg-navy-800', !active);
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const on = b.dataset.tab === tab;
+          b.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ' + (on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700');
         });
         document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
         document.getElementById('tab-reviews').classList.toggle('hidden', tab !== 'reviews');
         document.getElementById('tab-integrity').classList.toggle('hidden', tab !== 'integrity');
       }
 
-      async function handleSync() {
-        const spinner = document.getElementById('syncSpinner');
-        const label = document.getElementById('syncLabel');
-        spinner.classList.remove('hidden');
-        label.textContent = 'Syncing...';
+      function renderAll() {
+        document.getElementById('proxyUrlInput').value = state.config.proxyUrl || CONFIG.proxyUrl;
+        document.getElementById('accountIdInput').value = state.config.accountId || CONFIG.accountId;
+        document.getElementById('locationIdInput').value = state.config.locationId || CONFIG.locationId;
+        document.getElementById('lastSyncLabel').textContent = state.lastSync || 'Ready';
+
+        const live = state.mode === 'live';
+        document.getElementById('modeBadge').innerHTML = live
+          ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live Proxy Mode'
+          : '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Demo 2-Year Data';
+        document.getElementById('modeLiveBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (live ? 'bg-gold-500 text-navy-950' : 'text-slate-600 dark:text-slate-300');
+        document.getElementById('modeDemoBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (!live ? 'bg-gold-500 text-navy-950' : 'text-slate-600 dark:text-slate-300');
+
+        const map = { '24M': 730, '12M': 365, '6M': 180, '90D': 90, '30D': 30 };
+        const rows = state.daily.slice(-(map[state.timeframe] || 730));
+        const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
+        const kpis = [
+          ['Profile Views', sum('totalViews')],
+          ['Calls', sum('calls')],
+          ['Website Clicks', sum('websiteClicks')],
+          ['Directions', sum('directions')],
+          ['Messages', sum('messages')]
+        ];
+        document.getElementById('kpiGrid').innerHTML = kpis.map(([l, v]) => `<div class="rounded-2xl bg-white dark:bg-navy-800/90 border border-slate-200 dark:border-slate-800 p-4"><p class="text-xs text-slate-500">${l}</p><p class="text-xl font-extrabold mt-1 tabular-nums">${v.toLocaleString()}</p></div>`).join('');
+
+        const months = new Map();
+        rows.forEach(r => {
+          const ym = r.date.slice(0, 7);
+          const cur = months.get(ym) || { views: 0, clicks: 0, directions: 0 };
+          cur.views += r.totalViews; cur.clicks += r.websiteClicks; cur.directions += r.directions;
+          months.set(ym, cur);
+        });
+        const labels = Array.from(months.keys());
+        const vals = Array.from(months.values());
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById('performanceChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Profile Views', data: vals.map(v => v.views), borderColor: '#f59e0b', tension: 0.35 },
+              { label: 'Website Clicks', data: vals.map(v => v.clicks), borderColor: '#38bdf8', tension: 0.35 },
+              { label: 'Directions', data: vals.map(v => v.directions), borderColor: '#10b981', tension: 0.35 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        document.getElementById('keywordsTableBody').innerHTML = state.keywords.map(k => `<tr><td class="py-2 px-3">${k.keyword}</td><td class="py-2 px-3 text-right">${k.imp2026.toLocaleString()}</td><td class="py-2 px-3 text-right">${k.imp2025.toLocaleString()}</td></tr>`).join('');
+        document.getElementById('unrepliedCountBadge').textContent = state.reviews.filter(r => !r.reply).length;
+        document.getElementById('reviewsList').innerHTML = state.reviews.map(r => `<div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-800 p-4"><div class="font-bold text-sm">${r.author} • ${'★'.repeat(r.rating)}</div><p class="text-sm mt-1">${r.comment}</p></div>`).join('');
+        document.getElementById('editAlertsList').innerHTML = state.editAlerts.map(a => `<div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-800 p-4"><div class="font-bold text-sm">${a.title} <span class="text-amber-500">${a.status}</span></div><p class="text-xs text-slate-500 mt-1">${a.detail}</p></div>`).join('');
+      }
+
+      function jsonp(url) {
+        return new Promise((resolve, reject) => {
+          const cb = '__gbp_' + Date.now();
+          const s = document.createElement('script');
+          const t = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 8000);
+          function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
+          window[cb] = d => { cleanup(); resolve(d); };
+          s.onerror = () => { cleanup(); reject(new Error('JSONP load failed')); };
+          s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+          document.body.appendChild(s);
+        });
+      }
+
+      async function syncNow() {
+        const sp = document.getElementById('syncSpinner');
+        const lb = document.getElementById('syncLabel');
+        sp.classList.remove('hidden'); lb.textContent = 'Syncing...';
         try {
           if (state.mode === 'live') {
-            const url = (document.getElementById('proxyUrlInput').value || HARDCODED_CONFIG.proxyUrl || '').trim();
-            if (!url) throw new Error('Enter your Apps Script Web App URL.');
-            const endpoint = new URL(url);
-            endpoint.searchParams.set('action', 'dashboard');
-            const token = (document.getElementById('bearerTokenInput').value || '').trim();
-
-            let data = null;
+            const base = (document.getElementById('proxyUrlInput').value || CONFIG.proxyUrl).trim();
+            const url = base + (base.includes('?') ? '&' : '?') + 'action=dashboard';
+            let data;
             try {
-              const res = await fetch(endpoint.toString(), {
-                headers: token ? { Authorization: `Bearer ${token}` } : {}
-              });
-              const text = await res.text();
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              data = JSON.parse(text);
-            } catch (fetchErr) {
-              // Fallback to JSONP for Apps Script Web Apps when CORS blocks fetch()
-              data = await fetchJsonp_(endpoint.toString(), 9000);
+              const r = await fetch(url);
+              data = await r.json();
+            } catch (_) {
+              data = await jsonp(url);
             }
-
-            if (!data || data.error) {
-              throw new Error(data?.error || 'Apps Script returned invalid JSON (add ?action=dashboard to doGet).');
-            }
-
-            if (Array.isArray(data.performance?.months) && data.performance.months.length) {
+            if (Array.isArray(data?.performance?.months) && data.performance.months.length) {
               state.daily = data.performance.months.map(m => ({
-                date: `${m.month}-15`,
-                searchViews: Math.round((m.impressions || 0) * 0.55),
-                mapsViews: Math.round((m.impressions || 0) * 0.45),
+                date: m.month + '-15',
                 totalViews: m.impressions || 0,
                 calls: m.calls || 0,
                 websiteClicks: m.clicks || 0,
@@ -915,241 +387,72 @@ function doGet(e) {
                 messages: 0
               }));
             }
-
-            if (Array.isArray(data.logs?.rows) && data.logs.rows.length) {
-              state.editAlerts = data.logs.rows.slice(0, 8).map(r => {
-                const type = r.Type || r.Col2 || 'LOG';
-                const details = r.Details || r.Col3 || '';
-                const isWarn = String(type).includes('WARN') || String(type).includes('ERR');
-                return {
-                  title: `${r.Timestamp || r.Col1 || 'Log'} • ${type}`,
-                  detail: details,
-                  status: type,
-                  tone: isWarn ? 'amber' : 'emerald'
-                };
-              });
-            }
-
-            state.lastSync = new Date().toLocaleString();
+            state.lastSync = new Date().toLocaleTimeString();
             saveState();
-            showToast('Synced from Apps Script.', 'success');
+            toast('Synced from Apps Script.', 'success');
           } else {
-            await new Promise(r => setTimeout(r, 350));
-            state.lastSync = `Demo Refreshed (${new Date().toLocaleTimeString()})`;
+            state.lastSync = 'Demo ' + new Date().toLocaleTimeString();
             saveState();
-            showToast('Demo 2-year dataset refreshed.', 'success');
+            toast('Demo refreshed.', 'success');
           }
           renderAll();
-        } catch (err) {
-          showToast(err.message || 'Sync failed.', 'error');
+        } catch (e) {
+          toast(e.message || 'Sync error.', 'error');
         } finally {
-          spinner.classList.add('hidden');
-          label.textContent = 'Sync Data';
+          sp.classList.add('hidden'); lb.textContent = 'Sync Data';
         }
       }
 
-      function fetchJsonp_(baseUrl, timeoutMs) {
-        return new Promise((resolve, reject) => {
-          const cbName = '__gbpJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
-          const sep = baseUrl.includes('?') ? '&' : '?';
-          const script = document.createElement('script');
-          const timer = setTimeout(() => {
-            cleanup();
-            reject(new Error('JSONP timeout — check Apps Script Web App access & ?action=dashboard route.'));
-          }, timeoutMs || 9000);
-
-          function cleanup() {
-            clearTimeout(timer);
-            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-            if (script.parentNode) script.parentNode.removeChild(script);
-          }
-
-          window[cbName] = (payload) => {
-            cleanup();
-            resolve(payload);
-          };
-
-          script.onerror = () => {
-            cleanup();
-            reject(new Error('Failed to load Apps Script endpoint.'));
-          };
-
-          script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}`;
-          document.body.appendChild(script);
-        });
-      }
-
-      function exportJson() {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'stars-garage-gbp-2year.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('Exported JSON.', 'success');
-      }
-
-      function exportCsv() {
-        const headers = ['date', 'searchViews', 'mapsViews', 'totalViews', 'calls', 'websiteClicks', 'directions', 'messages'];
-        const lines = [headers.join(','), ...state.daily.map(r => headers.map(h => r[h] ?? 0).join(','))];
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'stars-garage-gbp-2year.csv';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('Exported CSV.', 'success');
-      }
-
-      function handleCsvImport(e) {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const lines = String(reader.result || '').split(/
-?
-/).filter(Boolean);
-            const headers = lines[0].split(',').map(h => h.trim());
-            const idx = n => headers.indexOf(n);
-            const parsed = [];
-            for (let i = 1; i < lines.length; i++) {
-              const cols = lines[i].split(',');
-              const date = cols[idx('date')]?.trim();
-              if (!date) continue;
-              const s = Number(cols[idx('searchViews')] || 0);
-              const m = Number(cols[idx('mapsViews')] || 0);
-              parsed.push({
-                date,
-                searchViews: s,
-                mapsViews: m,
-                totalViews: Number(cols[idx('totalViews')] || (s + m)),
-                calls: Number(cols[idx('calls')] || 0),
-                websiteClicks: Number(cols[idx('websiteClicks')] || 0),
-                directions: Number(cols[idx('directions')] || 0),
-                messages: Number(cols[idx('messages')] || 0)
-              });
-            }
-            if (!parsed.length) throw new Error('No valid CSV rows.');
-            state.daily = parsed.sort((a, b) => a.date.localeCompare(b.date));
-            state.lastSync = `CSV (${file.name})`;
-            saveState();
-            renderAll();
-            showToast(`Imported ${parsed.length} rows.`, 'success');
-          } catch (err) {
-            showToast(err.message || 'CSV import failed.', 'error');
-          }
+      document.getElementById('appsScriptCode').textContent = SNIPPET;
+      document.getElementById('btnDismissQuota').onclick = () => document.getElementById('quotaBanner').classList.add('hidden');
+      document.getElementById('btnThemeToggle').onclick = () => {
+        const d = document.documentElement.classList.toggle('dark');
+        document.getElementById('themeIcon').textContent = d ? '☀️' : '🌙';
+        renderAll();
+      };
+      document.getElementById('modeDemoBtn').onclick = () => { state.mode = 'demo'; saveState(); renderAll(); };
+      document.getElementById('modeLiveBtn').onclick = () => { state.mode = 'live'; saveState(); renderAll(); };
+      document.getElementById('btnSaveConfig').onclick = () => {
+        state.config = {
+          proxyUrl: document.getElementById('proxyUrlInput').value.trim(),
+          accountId: document.getElementById('accountIdInput').value.trim(),
+          locationId: document.getElementById('locationIdInput').value.trim()
         };
-        reader.readAsText(file);
-        e.target.value = '';
-      }
+        saveState();
+        toast('Connection saved.', 'success');
+      };
+      document.getElementById('btnSyncNow').onclick = syncNow;
+      document.getElementById('btnExportJson').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'stars-garage-gbp.json'; a.click();
+      };
+      document.getElementById('btnExportCsv').onclick = () => {
+        const csv = ['date,totalViews,calls,websiteClicks,directions,messages'].concat(state.daily.map(r => `${r.date},${r.totalViews},${r.calls},${r.websiteClicks},${r.directions},${r.messages}`)).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'stars-garage-gbp.csv'; a.click();
+      };
+      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+      document.querySelectorAll('.tf-btn').forEach(b => b.onclick = () => { state.timeframe = b.dataset.tf; saveState(); renderAll(); });
+      ['goalCurrentRating', 'goalTotalReviews', 'goalTargetRating'].forEach(id => document.getElementById(id).oninput = updateGoal);
+      const modal = document.getElementById('proxyModal');
+      document.getElementById('btnOpenProxyModal').onclick = () => modal.classList.remove('hidden');
+      document.getElementById('btnCloseProxyModal').onclick = () => modal.classList.add('hidden');
+      modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
 
-      function renderAll() {
-        syncConfigInputs();
-        renderKPIs();
-        renderCharts();
-        renderKeywordsTable();
-        renderReviews();
-        renderIntegrity();
-      }
-
-      function bindEvents() {
-        document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_SNIPPET;
-        document.getElementById('btnDismissQuota').addEventListener('click', () => {
-          document.getElementById('quotaBanner').classList.add('hidden');
-        });
-
-        ['goalCurrentRating', 'goalTotalReviews', 'goalTargetRating'].forEach(id => {
-          document.getElementById(id).addEventListener('input', updateGoalCalculator);
-        });
-
-        document.getElementById('btnThemeToggle').addEventListener('click', () => {
-          const isDark = document.documentElement.classList.toggle('dark');
-          document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-          renderCharts();
-        });
-
-        document.getElementById('modeDemoBtn').addEventListener('click', () => { state.mode = 'demo'; saveState(); syncConfigInputs(); });
-        document.getElementById('modeLiveBtn').addEventListener('click', () => { state.mode = 'live'; saveState(); syncConfigInputs(); });
-
-        document.getElementById('btnSaveConfig').addEventListener('click', () => {
-          state.config = {
-            proxyUrl: document.getElementById('proxyUrlInput').value.trim(),
-            bearerToken: document.getElementById('bearerTokenInput').value.trim(),
-            accountId: document.getElementById('accountIdInput').value.trim(),
-            locationId: document.getElementById('locationIdInput').value.trim()
-          };
-          saveState();
-          showToast('Connection saved.', 'success');
-        });
-
-        document.getElementById('btnSyncNow').addEventListener('click', handleSync);
-        document.getElementById('btnExportJson').addEventListener('click', exportJson);
-        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-        document.getElementById('csvImportInput').addEventListener('change', handleCsvImport);
-
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
-
-        document.querySelectorAll('.tf-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.timeframe = btn.dataset.tf;
-            document.querySelectorAll('.tf-btn').forEach(b => {
-              const active = b.dataset.tf === state.timeframe;
-              b.className = active
-                ? 'tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 dark:bg-gold-500 text-white dark:text-navy-950 transition'
-                : 'tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-            });
-            saveState();
-            renderKPIs();
-            renderCharts();
-          });
-        });
-
-        document.getElementById('yoyToggle').addEventListener('change', e => { state.yoy = e.target.checked; renderCharts(); });
-        document.getElementById('chartTypeLine').addEventListener('click', () => {
-          state.chartType = 'line';
-          document.getElementById('chartTypeLine').className = 'px-2.5 py-1 rounded-lg font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400';
-          document.getElementById('chartTypeBar').className = 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300';
-          renderCharts();
-        });
-        document.getElementById('chartTypeBar').addEventListener('click', () => {
-          state.chartType = 'bar';
-          document.getElementById('chartTypeBar').className = 'px-2.5 py-1 rounded-lg font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400';
-          document.getElementById('chartTypeLine').className = 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300';
-          renderCharts();
-        });
-
-        document.getElementById('keywordSearchInput').addEventListener('input', renderKeywordsTable);
-        ['reviewStarFilter', 'reviewSentimentFilter', 'reviewUnrepliedOnly', 'reviewSearchInput'].forEach(id => {
-          document.getElementById(id).addEventListener('input', renderReviews);
-          document.getElementById(id).addEventListener('change', renderReviews);
-        });
-
-        document.getElementById('btnJumpUnreplied').addEventListener('click', () => {
-          setActiveTab('reviews');
-          document.getElementById('reviewUnrepliedOnly').checked = true;
-          renderReviews();
-        });
-
-        const modal = document.getElementById('proxyModal');
-        document.getElementById('btnOpenProxyModal').addEventListener('click', () => modal.classList.remove('hidden'));
-        document.getElementById('btnCloseProxyModal').addEventListener('click', () => modal.classList.add('hidden'));
-        modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
-
-        document.getElementById('btnCopyAppsScript').addEventListener('click', () => {
-          if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(APPS_SCRIPT_SNIPPET).then(() => showToast('Snippet copied.', 'success')).catch(() => {});
-          }
-        });
-      }
-
-      bindEvents();
-      loadGoalInputs();
-      setActiveTab(state.activeTab || 'analytics');
+      try {
+        const g = JSON.parse(localStorage.getItem(GOAL_KEY) || 'null');
+        if (g) {
+          document.getElementById('goalCurrentRating').value = g.cur ?? 4.6;
+          document.getElementById('goalTotalReviews').value = g.tot ?? 184;
+          document.getElementById('goalTargetRating').value = g.tgt ?? 4.8;
+        }
+      } catch (_) {}
+      updateGoal();
+      setTab(state.activeTab || 'analytics');
       renderAll();
-      if (state.mode === 'live' && HARDCODED_CONFIG.autoSyncOnLoad && HARDCODED_CONFIG.proxyUrl) {
-        handleSync();
-      }
+      if (state.mode === 'live') syncNow();
     })();
   </script>
 </body>
