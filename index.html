@@ -81,6 +81,42 @@
       border-color: rgba(47, 128, 237, 0.45);
       font-weight: 600;
     }
+    /* Topic color tokens (accessible in both Light & Dark modes) */
+    .topic-impressions { --topic-color: #1d4ed8; --topic-bg: rgba(29, 78, 216, 0.10); }
+    .topic-calls { --topic-color: #0f766e; --topic-bg: rgba(15, 118, 110, 0.10); }
+    .topic-directions { --topic-color: #b45309; --topic-bg: rgba(180, 83, 9, 0.11); }
+    .topic-desktop-maps { --topic-color: #0369a1; --topic-bg: rgba(3, 105, 161, 0.10); }
+    .topic-desktop-search { --topic-color: #4338ca; --topic-bg: rgba(67, 56, 202, 0.10); }
+    .topic-mobile-maps { --topic-color: #c2410c; --topic-bg: rgba(194, 65, 12, 0.10); }
+    .topic-mobile-search { --topic-color: #15803d; --topic-bg: rgba(21, 128, 61, 0.10); }
+    .topic-clicks { --topic-color: #0284c7; --topic-bg: rgba(2, 132, 199, 0.10); }
+    .topic-messages { --topic-color: #be123c; --topic-bg: rgba(190, 18, 60, 0.10); }
+    .topic-bookings { --topic-color: #7e22ce; --topic-bg: rgba(126, 34, 206, 0.10); }
+    .topic-menu { --topic-color: #a16207; --topic-bg: rgba(161, 98, 7, 0.11); }
+
+    html.dark .topic-impressions { --topic-color: #60a5fa; --topic-bg: rgba(96, 165, 250, 0.15); }
+    html.dark .topic-calls { --topic-color: #2dd4bf; --topic-bg: rgba(45, 212, 191, 0.14); }
+    html.dark .topic-directions { --topic-color: #fbbf24; --topic-bg: rgba(251, 191, 36, 0.14); }
+    html.dark .topic-desktop-maps { --topic-color: #38bdf8; --topic-bg: rgba(56, 189, 248, 0.15); }
+    html.dark .topic-desktop-search { --topic-color: #818cf8; --topic-bg: rgba(129, 140, 248, 0.15); }
+    html.dark .topic-mobile-maps { --topic-color: #fb923c; --topic-bg: rgba(251, 146, 60, 0.15); }
+    html.dark .topic-mobile-search { --topic-color: #4ade80; --topic-bg: rgba(74, 222, 128, 0.15); }
+    html.dark .topic-clicks { --topic-color: #38bdf8; --topic-bg: rgba(56, 189, 248, 0.15); }
+    html.dark .topic-messages { --topic-color: #fb7185; --topic-bg: rgba(251, 113, 133, 0.15); }
+    html.dark .topic-bookings { --topic-color: #c084fc; --topic-bg: rgba(192, 132, 252, 0.15); }
+    html.dark .topic-menu { --topic-color: #facc15; --topic-bg: rgba(250, 204, 21, 0.14); }
+
+    .topic-card {
+      border-top: 3px solid var(--topic-color);
+    }
+    .topic-pill {
+      color: var(--topic-color);
+      background-color: var(--topic-bg);
+      border: 1px solid color-mix(in srgb, var(--topic-color) 28%, transparent);
+    }
+    .topic-value {
+      color: var(--topic-color);
+    }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden">
@@ -133,7 +169,7 @@
       <section id="tab-overview" class="space-y-5">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-sm font-bold text-[var(--text-primary)]">
-            Selected Month: <span id="activePeriodLabel" class="text-[var(--text-primary)]">—</span>
+            Selected Month: <span id="activePeriodLabel" class="inline-flex items-center px-2 py-0.5 rounded-md topic-impressions topic-pill font-bold">—</span>
           </h2>
           <div class="flex items-center gap-2 text-[11px] text-slate-400">
             <span class="inline-block w-3 h-0.5 bg-[#2f80ed]"></span> Current
@@ -147,7 +183,7 @@
         <!-- 2-Year Comparison Banner Tile -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2-Year Same-Month Comparison (<span id="twoYrLabel">—</span>)</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] dark:text-[#60a5fa]">2-Year Same-Month Comparison (<span id="twoYrLabel" class="text-[var(--text-primary)]">—</span>)</h3>
             <span class="text-[11px] text-slate-500">Current vs Last Year vs Year Before</span>
           </div>
           <div id="twoYearGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -156,7 +192,7 @@
         <!-- Daily Chart: Current Period (Bar) vs Previous Year (Line) -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-bold text-[var(--text-primary)]">Daily Trend</h3>
+            <h3 class="text-sm font-bold text-[#0f766e] dark:text-[#2dd4bf]">Daily Trend</h3>
             <div class="flex items-center gap-1.5">
               <button data-metric="impressions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 cursor-pointer">Impressions</button>
               <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Calls</button>
@@ -186,7 +222,7 @@
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 id="yoyTitle" class="text-sm font-semibold text-[var(--text-primary)]">Year-Wise Overlap (6M)</h3>
+              <h3 id="yoyTitle" class="text-sm font-bold text-[#b45309] dark:text-[#fbbf24]">Year-Wise Overlap (6M)</h3>
               <p id="yoySubtitle" class="text-[11px] text-[var(--text-secondary)]">Rolling 6-month window comparison across available years</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -256,7 +292,7 @@
       <section id="tab-keywords" class="hidden space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold text-[var(--text-primary)]">
-            Keywords for <span id="kwPeriodLabel" class="text-[var(--text-primary)]">—</span> (Descending by Impressions)
+            Keywords for <span id="kwPeriodLabel" class="inline-flex items-center px-2 py-0.5 rounded-md topic-impressions topic-pill font-bold">—</span> <span class="text-[var(--text-muted)] font-normal">(Descending by Impressions)</span>
           </h3>
         </div>
         <div class="rounded-xl surface-card p-4 overflow-x-auto">
@@ -276,7 +312,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v10_light_default';
+      const STORAGE_KEY = 'gbp_monitor_sg_v11_topic_colors';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -527,9 +563,9 @@
         const prevDaily = getDailyForMonth(prevYm);
 
         const mainMetrics = [
-          { key: 'impressions', label: 'Impressions', color: 'text-[var(--text-primary)]' },
-          { key: 'calls', label: 'Calls', color: 'text-[var(--accent-primary)]' },
-          { key: 'directions', label: 'Directions', color: 'text-emerald-700 dark:text-emerald-400' }
+          { key: 'impressions', label: 'Impressions', topic: 'topic-impressions', desc: 'Views on Search & Maps' },
+          { key: 'calls', label: 'Calls', topic: 'topic-calls', desc: 'Direct phone call clicks' },
+          { key: 'directions', label: 'Directions', topic: 'topic-directions', desc: 'Route requests to garage' }
         ];
 
         document.getElementById('overviewKpis').innerHTML = mainMetrics.map(m => {
@@ -537,13 +573,16 @@
           const p = prev ? Number(prev[m.key] ?? 0) : null;
           const d = pctDelta(c, p);
           return `
-            <div class="rounded-xl surface-card p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-400">${m.label}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d.cls}">${d.text === NO_DATA ? NO_DATA : d.text + ' YoY'}</span>
+            <div class="rounded-xl surface-card topic-card ${m.topic} p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold topic-pill">${m.label}</span>
+                  <div class="text-[11px] text-[var(--text-muted)] mt-1">${m.desc}</div>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d.cls} shrink-0">${d.text === NO_DATA ? NO_DATA : d.text + ' YoY'}</span>
               </div>
-              <div class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums ${m.color}">${fmtVal(c)}</div>
-              <div class="text-[11px] text-slate-400 tabular-nums">
+              <div class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums topic-value">${fmtVal(c)}</div>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">
                 Prev year (${prevYm}): <strong class="text-[var(--text-primary)]">${fmtVal(p)}</strong>
               </div>
             </div>
@@ -556,15 +595,15 @@
           const p2 = prev2 ? Number(prev2[m.key] ?? 0) : null;
           const d2 = pctDelta(c, p2);
           return `
-            <div class="rounded-lg surface-sub p-3 flex flex-col gap-1.5">
+            <div class="rounded-lg surface-sub topic-card ${m.topic} p-3 flex flex-col gap-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-300">${m.label}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">${m.label}</span>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d2.cls}">${d2.text === NO_DATA ? NO_DATA : d2.text + ' vs ' + (state.selectedYear - 2)}</span>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center text-xs tabular-nums pt-1">
-                <div><div class="text-[10px] text-slate-500">${state.selectedYear}</div><div class="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">${fmtVal(c)}</div></div>
-                <div><div class="text-[10px] text-slate-500">${state.selectedYear - 1}</div><div class="text-sm sm:text-base font-bold text-[var(--text-secondary)]">${fmtVal(p1)}</div></div>
-                <div><div class="text-[10px] text-slate-500">${state.selectedYear - 2}</div><div class="text-sm sm:text-base font-semibold text-[var(--text-muted)]">${fmtVal(p2)}</div></div>
+                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear}</div><div class="text-base sm:text-lg font-extrabold topic-value">${fmtVal(c)}</div></div>
+                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear - 1}</div><div class="text-sm sm:text-base font-bold text-[var(--text-secondary)]">${fmtVal(p1)}</div></div>
+                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear - 2}</div><div class="text-sm sm:text-base font-semibold text-[var(--text-muted)]">${fmtVal(p2)}</div></div>
               </div>
             </div>
           `;
@@ -721,21 +760,21 @@
         });
 
         const bCards = [
-          ['Desktop Maps', cur?.desktopMaps ?? null, prev?.desktopMaps ?? null],
-          ['Desktop Search', cur?.desktopSearch ?? null, prev?.desktopSearch ?? null],
-          ['Mobile Maps', cur?.mobileMaps ?? null, prev?.mobileMaps ?? null],
-          ['Mobile Search', cur?.mobileSearch ?? null, prev?.mobileSearch ?? null]
+          ['Desktop Maps', cur?.desktopMaps ?? null, prev?.desktopMaps ?? null, 'topic-desktop-maps'],
+          ['Desktop Search', cur?.desktopSearch ?? null, prev?.desktopSearch ?? null, 'topic-desktop-search'],
+          ['Mobile Maps', cur?.mobileMaps ?? null, prev?.mobileMaps ?? null, 'topic-mobile-maps'],
+          ['Mobile Search', cur?.mobileSearch ?? null, prev?.mobileSearch ?? null, 'topic-mobile-search']
         ];
-        document.getElementById('breakoutKpis').innerHTML = bCards.map(([label, c, p]) => {
+        document.getElementById('breakoutKpis').innerHTML = bCards.map(([label, c, p, topic]) => {
           const d = pctDelta(c, p);
           return `
-            <div class="rounded-xl surface-card p-3.5">
+            <div class="rounded-xl surface-card topic-card ${topic} p-3.5">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] text-slate-400">${label}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold topic-pill">${label}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
               </div>
-              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">${fmtVal(c)}</div>
-              <div class="text-[10px] text-slate-500 tabular-nums">Prev yr: ${fmtVal(p)}</div>
+              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums topic-value">${fmtVal(c)}</div>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Prev yr: ${fmtVal(p)}</div>
             </div>
           `;
         }).join('');
@@ -776,21 +815,21 @@
         `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         const oCards = [
-          ['Website Clicks', cur?.clicks ?? null, prev?.clicks ?? null],
-          ['Messages', cur?.messages ?? null, prev?.messages ?? null],
-          ['Bookings', cur?.bookings ?? null, prev?.bookings ?? null],
-          ['Menu Clicks', cur?.menuClicks ?? null, prev?.menuClicks ?? null]
+          ['Website Clicks', cur?.clicks ?? null, prev?.clicks ?? null, 'topic-clicks'],
+          ['Messages', cur?.messages ?? null, prev?.messages ?? null, 'topic-messages'],
+          ['Bookings', cur?.bookings ?? null, prev?.bookings ?? null, 'topic-bookings'],
+          ['Menu Clicks', cur?.menuClicks ?? null, prev?.menuClicks ?? null, 'topic-menu']
         ];
-        document.getElementById('otherKpis').innerHTML = oCards.map(([label, c, p]) => {
+        document.getElementById('otherKpis').innerHTML = oCards.map(([label, c, p, topic]) => {
           const d = pctDelta(c, p);
           return `
-            <div class="rounded-xl surface-card p-3.5">
+            <div class="rounded-xl surface-card topic-card ${topic} p-3.5">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] text-slate-400">${label}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold topic-pill">${label}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
               </div>
-              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">${fmtVal(c)}</div>
-              <div class="text-[10px] text-slate-500 tabular-nums">Prev yr: ${fmtVal(p)}</div>
+              <div class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums topic-value">${fmtVal(c)}</div>
+              <div class="text-[11px] text-[var(--text-muted)] tabular-nums">Prev yr: ${fmtVal(p)}</div>
             </div>
           `;
         }).join('');
