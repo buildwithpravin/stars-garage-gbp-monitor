@@ -168,7 +168,7 @@
         <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5">
           <div class="lg:col-span-5">
             <label for="proxyUrlInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Apps Script Web App / Proxy URL</label>
-            <input id="proxyUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <input id="proxyUrlInput" type="url" value="https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
           </div>
           <div class="lg:col-span-3">
             <label for="bearerTokenInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">OAuth Bearer Token (Optional)</label>
@@ -365,6 +365,14 @@
       const STORAGE_KEY = 'gbp_monitor_stars_garage_v1';
       const GOAL_KEY = 'gbp_monitor_goal_v1';
 
+      const HARDCODED_CONFIG = {
+        proxyUrl: 'https://script.google.com/macros/s/AKfycbwZ0pKfzQUoQpeb8kL5fiJzgBKCPvFm6mt11IJxdvuY8bFHlMvor0VMIYLEcSSC2Z9v/exec',
+        bearerToken: '',
+        accountId: 'accounts/115554936760851204359',
+        locationId: 'locations/4824961629367485155',
+        autoSyncOnLoad: true
+      };
+
       const REPLY_TEMPLATES = [
         'Thank you for bringing Stars Garage your vehicle! We appreciate your feedback.',
         'Thanks for the 5-star review! Our mechanics are always happy to help.',
@@ -472,18 +480,20 @@ function doGet(e) {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.daily) && parsed.daily.length > 0) return parsed;
+            if (parsed && Array.isArray(parsed.daily) && parsed.daily.length > 0) {
+              parsed.config = { ...HARDCODED_CONFIG, ...(parsed.config || {}) };
+              if (!parsed.config.proxyUrl) parsed.config.proxyUrl = HARDCODED_CONFIG.proxyUrl;
+              if (!parsed.config.accountId) parsed.config.accountId = HARDCODED_CONFIG.accountId;
+              if (!parsed.config.locationId) parsed.config.locationId = HARDCODED_CONFIG.locationId;
+              if (!parsed.mode) parsed.mode = 'live';
+              return parsed;
+            }
           }
         } catch (_) {}
         const demo = generateDemoDataset();
         return {
-          mode: 'demo',
-          config: {
-            proxyUrl: '',
-            bearerToken: '',
-            accountId: 'accounts/115554936760851204359',
-            locationId: 'locations/4824961629367485155'
-          },
+          mode: 'live',
+          config: { ...HARDCODED_CONFIG },
           lastSync: 'Demo Baseline (Dec 2026)',
           timeframe: '24M',
           yoy: false,
@@ -822,7 +832,7 @@ function doGet(e) {
       }
 
       function syncConfigInputs() {
-        document.getElementById('proxyUrlInput').value = state.config.proxyUrl || '';
+        document.getElementById('proxyUrlInput').value = state.config.proxyUrl || HARDCODED_CONFIG.proxyUrl;
         document.getElementById('bearerTokenInput').value = state.config.bearerToken || '';
         document.getElementById('accountIdInput').value = state.config.accountId || 'accounts/115554936760851204359';
         document.getElementById('locationIdInput').value = state.config.locationId || 'locations/4824961629367485155';
@@ -1071,6 +1081,9 @@ function doGet(e) {
       loadGoalInputs();
       setActiveTab(state.activeTab || 'analytics');
       renderAll();
+      if (state.mode === 'live' && HARDCODED_CONFIG.autoSyncOnLoad && HARDCODED_CONFIG.proxyUrl) {
+        handleSync();
+      }
     })();
   </script>
 </body>
