@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GBP Monitor — Stars Garage (Full Performance)</title>
+  <title>GBP Monitor — Stars Garage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -37,13 +37,13 @@
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold shrink-0">GBP</div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Full Performance Breakdown • Keywords • Logs</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Daily Performance • YoY &amp; 2-Year Comparison • Breakout</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnSyncNow" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-500 to-gold-600 text-navy-950">Sync Data</button>
-          <button id="btnResetCache" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Clear Cache</button>
-          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Export CSV</button>
+          <button id="btnSyncNow" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-500 to-gold-600 text-navy-950 cursor-pointer">Sync Data</button>
+          <button id="btnResetCache" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Clear Cache</button>
+          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Export CSV</button>
         </div>
       </div>
     </header>
@@ -51,53 +51,131 @@
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-        <div class="flex items-center gap-2">
-          <button data-tab="performance" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-gold-500 text-navy-950">Performance</button>
-          <button data-tab="keywords" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Keywords</button>
-          <button data-tab="logs" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700">Logs (<span id="logsCount">0</span>)</button>
+      <!-- Top Controls: Tabs + Month/Year Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 cursor-pointer">Overview</button>
+          <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Impressions Breakout</button>
+          <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Other Actions</button>
+          <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Keywords</button>
+          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
-        <div>Last sync: <strong id="lastSync" class="text-slate-200">Not synced yet</strong></div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-navy-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+            <label for="selMonth" class="text-[11px] font-semibold text-slate-400">Month</label>
+            <select id="selMonth" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-100 focus:outline-none cursor-pointer"></select>
+          </div>
+          <div class="flex items-center gap-1.5 bg-navy-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+            <label for="selYear" class="text-[11px] font-semibold text-slate-400">Year</label>
+            <select id="selYear" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-100 focus:outline-none cursor-pointer"></select>
+          </div>
+          <span class="text-xs text-slate-400">Last sync: <strong id="lastSync" class="text-slate-200">Not synced yet</strong></span>
+        </div>
       </div>
 
-      <section id="tab-performance" class="space-y-5">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button data-tf="ALL" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-navy-950">All</button>
-          <button data-tf="24M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">24M</button>
-          <button data-tf="12M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">12M</button>
-          <button data-tf="6M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">6M</button>
-          <button data-tf="3M" type="button" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800">3M</button>
+      <!-- TAB 1: OVERVIEW (Impressions, Calls, Directions + YoY & 2-Year Comparisons) -->
+      <section id="tab-overview" class="space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold text-slate-200">
+            Selected Month: <span id="activePeriodLabel" class="text-gold-400">—</span>
+          </h2>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="inline-block w-2.5 h-0.5 bg-gold-400"></span> Current
+            <span class="inline-block w-2.5 h-0.5 bg-slate-400 ml-2"></span> Prev Year
+          </div>
         </div>
 
-        <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        <!-- Main KPI Tiles (Impressions, Calls, Directions) -->
+        <div id="overviewKpis" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4">
-          <div class="relative h-72 w-full"><canvas id="perfChart"></canvas></div>
+        <!-- 2-Year Comparison Banner Tile -->
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2-Year Same-Month Comparison (<span id="twoYrLabel">—</span>)</h3>
+            <span class="text-[11px] text-slate-500">Current vs Last Year vs Year Before</span>
+          </div>
+          <div id="twoYearGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
 
+        <!-- Daily Chart with Previous Year Same Month Comparison -->
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-slate-200">Daily Trend vs Previous Year</h3>
+            <div class="flex items-center gap-1.5">
+              <button data-metric="impressions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 cursor-pointer">Impressions</button>
+              <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Calls</button>
+              <button data-metric="directions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 cursor-pointer">Directions</button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full"><canvas id="overviewChart"></canvas></div>
+        </div>
+
+        <!-- Daily Data Table -->
         <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">Daily Data</h3>
           <table class="w-full text-left text-xs border-collapse tabular-nums">
             <thead class="bg-navy-900 text-slate-300">
               <tr>
-                <th class="py-2 px-2.5">Month</th>
-                <th class="py-2 px-2.5 text-right">Impressions</th>
-                <th class="py-2 px-2.5 text-right">Desktop Maps</th>
-                <th class="py-2 px-2.5 text-right">Desktop Search</th>
-                <th class="py-2 px-2.5 text-right">Mobile Maps</th>
-                <th class="py-2 px-2.5 text-right">Mobile Search</th>
-                <th class="py-2 px-2.5 text-right">Calls</th>
-                <th class="py-2 px-2.5 text-right">Clicks</th>
-                <th class="py-2 px-2.5 text-right">Directions</th>
-                <th class="py-2 px-2.5 text-right">Messages</th>
-                <th class="py-2 px-2.5 text-right">Bookings</th>
-                <th class="py-2 px-2.5 text-right">Menu</th>
+                <th class="py-2 px-3">Date</th>
+                <th class="py-2 px-3 text-right">Impressions</th>
+                <th class="py-2 px-3 text-right">Calls</th>
+                <th class="py-2 px-3 text-right">Directions</th>
               </tr>
             </thead>
-            <tbody id="perfTable" class="divide-y divide-slate-700/60"></tbody>
+            <tbody id="overviewDailyTable" class="divide-y divide-slate-700/60"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- TAB 2: IMPRESSIONS BREAKOUT -->
+      <section id="tab-breakout" class="hidden space-y-5">
+        <div id="breakoutKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">Daily Impressions Breakout (Maps vs Search • Mobile vs Desktop)</h3>
+          <div class="relative h-72 w-full"><canvas id="breakoutChart"></canvas></div>
+        </div>
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse tabular-nums">
+            <thead class="bg-navy-900 text-slate-300">
+              <tr>
+                <th class="py-2 px-3">Date</th>
+                <th class="py-2 px-3 text-right">Desktop Maps</th>
+                <th class="py-2 px-3 text-right">Desktop Search</th>
+                <th class="py-2 px-3 text-right">Mobile Maps</th>
+                <th class="py-2 px-3 text-right">Mobile Search</th>
+                <th class="py-2 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="breakoutTable" class="divide-y divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: OTHER ACTIONS (Clicks, Messages, Bookings, Menu) -->
+      <section id="tab-other" class="hidden space-y-5">
+        <div id="otherKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4">
+          <h3 class="text-sm font-bold text-slate-200 mb-3">Daily Actions (Clicks, Messages, Bookings, Menu)</h3>
+          <div class="relative h-72 w-full"><canvas id="otherChart"></canvas></div>
+        </div>
+        <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse tabular-nums">
+            <thead class="bg-navy-900 text-slate-300">
+              <tr>
+                <th class="py-2 px-3">Date</th>
+                <th class="py-2 px-3 text-right">Website Clicks</th>
+                <th class="py-2 px-3 text-right">Messages</th>
+                <th class="py-2 px-3 text-right">Bookings</th>
+                <th class="py-2 px-3 text-right">Menu Clicks</th>
+              </tr>
+            </thead>
+            <tbody id="otherTable" class="divide-y divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: KEYWORDS -->
       <section id="tab-keywords" class="hidden rounded-2xl bg-navy-800/90 border border-slate-800 p-4 overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse tabular-nums">
           <thead class="bg-navy-900 text-slate-300">
@@ -107,23 +185,43 @@
         </table>
       </section>
 
+      <!-- TAB 5: LOGS -->
       <section id="tab-logs" class="hidden space-y-2.5"><div id="logsList" class="space-y-2.5"></div></section>
     </main>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_full_perf_v2';
+      const STORAGE_KEY = 'gbp_monitor_sg_v3_yoy';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
-      let state = { timeframe: 'ALL', activeTab: 'performance', lastSync: 'Not synced yet', months: [], keywords: [], logs: [] };
-      let chart = null;
+      const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+      let state = {
+        activeTab: 'overview',
+        overviewMetric: 'impressions',
+        selectedMonth: new Date().getMonth() + 1,
+        selectedYear: new Date().getFullYear(),
+        lastSync: 'Not synced yet',
+        months: [],
+        daily: [],
+        keywords: [],
+        logs: [],
+        dailyCache: {} // { 'YYYY-MM': [daily rows] }
+      };
+
+      let overviewChart = null;
+      let breakoutChart = null;
+      let otherChart = null;
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (saved && typeof saved === 'object') state = { ...state, ...saved };
       } catch (_) {}
 
-      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
       function toast(msg, err) {
         const el = document.createElement('div');
         el.className = 'px-4 py-3 rounded-xl text-xs font-semibold shadow-xl ' + (err ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white');
@@ -132,92 +230,82 @@
         setTimeout(() => el.remove(), 3000);
       }
 
+      function ymKey(year, month) {
+        return year + '-' + String(month).padStart(2, '0');
+      }
+
+      function formatPeriod(year, month) {
+        return (MONTH_NAMES[month - 1] || month) + ' ' + year;
+      }
+
+      function pctDelta(cur, prev) {
+        if (prev === null || prev === undefined || prev === 0) {
+          return cur > 0 ? { text: '+100%', cls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' } : { text: '—', cls: 'text-slate-400 bg-slate-800 border-slate-700' };
+        }
+        const diff = ((cur - prev) / prev) * 100;
+        const sign = diff > 0 ? '+' : '';
+        const cls = diff > 0
+          ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+          : (diff < 0 ? 'text-rose-400 bg-rose-500/10 border-rose-500/30' : 'text-slate-400 bg-slate-800 border-slate-700');
+        return { text: sign + diff.toFixed(1) + '%', cls };
+      }
+
+      function getMonthSummary(ym) {
+        return (state.months || []).find(m => m.month === ym) || {
+          month: ym, impressions: 0, desktopMaps: 0, desktopSearch: 0,
+          mobileMaps: 0, mobileSearch: 0, calls: 0, clicks: 0,
+          directions: 0, messages: 0, bookings: 0, menuClicks: 0
+        };
+      }
+
+      function getDailyForMonth(ym) {
+        if (state.dailyCache && Array.isArray(state.dailyCache[ym]) && state.dailyCache[ym].length) {
+          return state.dailyCache[ym];
+        }
+        return (state.daily || []).filter(d => d.date && d.date.startsWith(ym));
+      }
+
+      function populateSelectors() {
+        const selM = document.getElementById('selMonth');
+        const selY = document.getElementById('selYear');
+
+        if (!selM.options.length) {
+          MONTH_NAMES.forEach((name, i) => {
+            const opt = document.createElement('option');
+            opt.value = i + 1;
+            opt.textContent = name;
+            opt.className = 'bg-navy-900 text-slate-100';
+            selM.appendChild(opt);
+          });
+        }
+        selM.value = String(state.selectedMonth);
+
+        const yearsSet = new Set([new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() - 2]);
+        (state.months || []).forEach(m => {
+          const y = Number((m.month || '').slice(0, 4));
+          if (y) yearsSet.add(y);
+        });
+        const years = Array.from(yearsSet).sort((a, b) => b - a);
+        selY.innerHTML = years.map(y => `<option value="${y}" class="bg-navy-900 text-slate-100">${y}</option>`).join('');
+        selY.value = String(state.selectedYear);
+      }
+
       function setTab(tab) {
         state.activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
-          b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold ' + (on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700');
+          b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ' +
+            (on ? 'bg-gold-500 text-navy-950' : 'bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700');
         });
-        ['performance', 'keywords', 'logs'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
-      }
-
-      function filteredMonths() {
-        const map = { ALL: 999, '24M': 24, '12M': 12, '6M': 6, '3M': 3 };
-        return (state.months || []).slice(-(map[state.timeframe] || 999));
-      }
-
-      function render() {
-        document.getElementById('lastSync').textContent = state.lastSync;
-        document.getElementById('logsCount').textContent = (state.logs || []).length;
-        document.querySelectorAll('.tf-btn').forEach(b => {
-          const on = b.dataset.tf === state.timeframe;
-          b.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs ' + (on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-800');
+        ['overview', 'breakout', 'other', 'keywords', 'logs'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
-
-        const ms = filteredMonths();
-        const sum = k => ms.reduce((a, r) => a + (Number(r[k]) || 0), 0);
-        const cards = [
-          ['Impressions', sum('impressions')],
-          ['Calls', sum('calls')],
-          ['Clicks', sum('clicks')],
-          ['Directions', sum('directions')],
-          ['Messages', sum('messages')],
-          ['Bookings / Menu', sum('bookings') + sum('menuClicks')]
-        ];
-        document.getElementById('kpiGrid').innerHTML = cards.map(([l, v]) => `
-          <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-3.5">
-            <p class="text-[11px] text-slate-400">${l}</p>
-            <p class="text-xl font-extrabold mt-1 tabular-nums">${v.toLocaleString()}</p>
-          </div>
-        `).join('');
-
-        if (chart) chart.destroy();
-        chart = new Chart(document.getElementById('perfChart').getContext('2d'), {
-          type: 'line',
-          data: {
-            labels: ms.map(r => r.month),
-            datasets: [
-              { label: 'Impressions', data: ms.map(r => Number(r.impressions || 0)), borderColor: '#f59e0b', tension: 0.35 },
-              { label: 'Directions', data: ms.map(r => Number(r.directions || 0)), borderColor: '#10b981', tension: 0.35 },
-              { label: 'Clicks', data: ms.map(r => Number(r.clicks || 0)), borderColor: '#38bdf8', tension: 0.35 },
-              { label: 'Calls', data: ms.map(r => Number(r.calls || 0)), borderColor: '#a855f7', tension: 0.35 }
-            ]
-          },
-          options: { responsive: true, maintainAspectRatio: false }
-        });
-
-        document.getElementById('perfTable').innerHTML = ms.length ? ms.map(r => `
-          <tr>
-            <td class="py-2 px-2.5 font-medium">${r.month}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.impressions)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.desktopMaps)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.desktopSearch)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.mobileMaps)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.mobileSearch)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.calls)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.clicks)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.directions)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.messages)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.bookings)||0).toLocaleString()}</td>
-            <td class="py-2 px-2.5 text-right">${(Number(r.menuClicks)||0).toLocaleString()}</td>
-          </tr>
-        `).join('') : '<tr><td colspan="12" class="py-6 text-center text-slate-400">No performance rows yet.</td></tr>';
-
-        document.getElementById('kwTable').innerHTML = (state.keywords || []).length ? state.keywords.map(k => `
-          <tr><td class="py-2 px-3">${k.month}</td><td class="py-2 px-3">${k.keyword}</td><td class="py-2 px-3 text-right">${(Number(k.impressions)||0).toLocaleString()}</td></tr>
-        `).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">No keyword rows yet.</td></tr>';
-
-        document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
-          <div class="rounded-2xl bg-navy-800 border border-slate-800 p-4">
-            <div class="text-xs font-mono text-slate-400">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
-            <pre class="text-xs mt-1 whitespace-pre-wrap break-words">${l.Details || l.details || JSON.stringify(l)}</pre>
-          </div>
-        `).join('') : '<div class="rounded-2xl bg-navy-800 border border-slate-800 p-6 text-center text-slate-400">No logs yet.</div>';
+        save();
       }
 
       function jsonp(url) {
         return new Promise((resolve, reject) => {
-          const cb = '__gbp_' + Date.now();
+          const cb = '__gbp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
           const s = document.createElement('script');
           const t = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 9000);
           function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
@@ -228,41 +316,336 @@
         });
       }
 
+      async function fetchDashboard(monthParam) {
+        const q = 'action=dashboard' + (monthParam ? '&month=' + encodeURIComponent(monthParam) : '');
+        const url = PROXY_URL + (PROXY_URL.includes('?') ? '&' : '?') + q;
+        try {
+          return await (await fetch(url)).json();
+        } catch (_) {
+          return await jsonp(url);
+        }
+      }
+
+      async function ensureMonthDailyLoaded(ym) {
+        if (!ym) return;
+        if (state.dailyCache[ym] && state.dailyCache[ym].length) return;
+        try {
+          const data = await fetchDashboard(ym);
+          if (Array.isArray(data?.performance?.daily)) {
+            state.dailyCache[ym] = data.performance.daily;
+          }
+          if (Array.isArray(data?.performance?.months) && data.performance.months.length) {
+            state.months = data.performance.months;
+          }
+          save();
+        } catch (_) {}
+      }
+
       async function syncNow() {
         try {
-          const url = PROXY_URL + (PROXY_URL.includes('?') ? '&' : '?') + 'action=dashboard';
-          let data;
-          try { data = await (await fetch(url)).json(); } catch (_) { data = await jsonp(url); }
-          state.months = Array.isArray(data?.performance?.months) ? data.performance.months : [];
-          state.keywords = Array.isArray(data?.keywords) ? data.keywords : [];
-          state.logs = Array.isArray(data?.logs?.rows) ? data.logs.rows : (Array.isArray(data?.logs) ? data.logs : []);
+          const curYm = ymKey(state.selectedYear, state.selectedMonth);
+          const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
+
+          const [curData, prevData] = await Promise.all([
+            fetchDashboard(curYm),
+            fetchDashboard(prevYm).catch(() => null)
+          ]);
+
+          state.months = Array.isArray(curData?.performance?.months) ? curData.performance.months : [];
+          state.dailyCache[curYm] = Array.isArray(curData?.performance?.daily) ? curData.performance.daily : [];
+          if (prevData && Array.isArray(prevData?.performance?.daily)) {
+            state.dailyCache[prevYm] = prevData.performance.daily;
+          }
+          state.keywords = Array.isArray(curData?.keywords) ? curData.keywords : [];
+          state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
           state.lastSync = new Date().toLocaleTimeString();
+
           save();
+          populateSelectors();
           render();
-          toast('Synced from new deployment.');
+          toast('Synced ' + formatPeriod(state.selectedYear, state.selectedMonth));
         } catch (e) {
           toast(e.message || 'Sync error', true);
         }
       }
 
+      function render() {
+        document.getElementById('lastSync').textContent = state.lastSync;
+        document.getElementById('logsCount').textContent = (state.logs || []).length;
+
+        const curYm = ymKey(state.selectedYear, state.selectedMonth);
+        const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
+        const prev2Ym = ymKey(state.selectedYear - 2, state.selectedMonth);
+
+        document.getElementById('activePeriodLabel').textContent = formatPeriod(state.selectedYear, state.selectedMonth);
+        document.getElementById('twoYrLabel').textContent =
+          formatPeriod(state.selectedYear, state.selectedMonth) + ' vs ' +
+          formatPeriod(state.selectedYear - 1, state.selectedMonth) + ' vs ' +
+          formatPeriod(state.selectedYear - 2, state.selectedMonth);
+
+        const cur = getMonthSummary(curYm);
+        const prev = getMonthSummary(prevYm);
+        const prev2 = getMonthSummary(prev2Ym);
+
+        const curDaily = getDailyForMonth(curYm);
+        const prevDaily = getDailyForMonth(prevYm);
+
+        // --- TAB 1: OVERVIEW KPIs (Impressions, Calls, Directions) ---
+        const mainMetrics = [
+          { key: 'impressions', label: 'Impressions', color: 'text-gold-400' },
+          { key: 'calls', label: 'Calls', color: 'text-purple-400' },
+          { key: 'directions', label: 'Directions', color: 'text-emerald-400' }
+        ];
+
+        document.getElementById('overviewKpis').innerHTML = mainMetrics.map(m => {
+          const c = Number(cur[m.key] || 0);
+          const p = Number(prev[m.key] || 0);
+          const d = pctDelta(c, p);
+          return `
+            <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-400">${m.label}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d.cls}">${d.text} YoY</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold tabular-nums ${m.color}">${c.toLocaleString()}</div>
+              <div class="text-[11px] text-slate-400 tabular-nums">
+                Prev year (${prevYm}): <strong class="text-slate-200">${p.toLocaleString()}</strong>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // --- 2-YEAR COMPARISON TILE ---
+        document.getElementById('twoYearGrid').innerHTML = mainMetrics.map(m => {
+          const c = Number(cur[m.key] || 0);
+          const p1 = Number(prev[m.key] || 0);
+          const p2 = Number(prev2[m.key] || 0);
+          const d2 = pctDelta(c, p2);
+          return `
+            <div class="rounded-xl bg-navy-900/80 border border-slate-800 p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">${m.label}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d2.cls}">${d2.text} vs ${state.selectedYear - 2}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs tabular-nums pt-1">
+                <div><div class="text-[10px] text-slate-500">${state.selectedYear}</div><div class="font-bold text-slate-100">${c.toLocaleString()}</div></div>
+                <div><div class="text-[10px] text-slate-500">${state.selectedYear - 1}</div><div class="font-semibold text-slate-300">${p1.toLocaleString()}</div></div>
+                <div><div class="text-[10px] text-slate-500">${state.selectedYear - 2}</div><div class="font-semibold text-slate-400">${p2.toLocaleString()}</div></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // --- OVERVIEW CHART (Day 1..31 vs Prev Year) ---
+        document.querySelectorAll('.ov-metric-btn').forEach(b => {
+          const on = b.dataset.metric === state.overviewMetric;
+          b.className = 'ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer ' +
+            (on ? 'font-bold bg-gold-500 text-navy-950' : 'font-semibold bg-slate-800 text-slate-300');
+        });
+
+        const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
+        const labels = Array.from({ length: daysInMonth }, (_, i) => String(i + 1).padStart(2, '0'));
+        const curByDay = {};
+        curDaily.forEach(d => { curByDay[d.date.slice(8, 10)] = d; });
+        const prevByDay = {};
+        prevDaily.forEach(d => { prevByDay[d.date.slice(8, 10)] = d; });
+
+        const mk = state.overviewMetric;
+        const colorMap = { impressions: '#f59e0b', calls: '#a855f7', directions: '#10b981' };
+
+        if (overviewChart) overviewChart.destroy();
+        overviewChart = new Chart(document.getElementById('overviewChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: labels.map(l => 'Day ' + l),
+            datasets: [
+              {
+                label: formatPeriod(state.selectedYear, state.selectedMonth),
+                data: labels.map(l => curByDay[l] ? Number(curByDay[l][mk] || 0) : null),
+                borderColor: colorMap[mk],
+                backgroundColor: colorMap[mk] + '22',
+                tension: 0.3,
+                fill: true,
+                spanGaps: true
+              },
+              {
+                label: formatPeriod(state.selectedYear - 1, state.selectedMonth),
+                data: labels.map(l => prevByDay[l] ? Number(prevByDay[l][mk] || 0) : null),
+                borderColor: '#94a3b8',
+                borderDash: [5, 5],
+                tension: 0.3,
+                spanGaps: true
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        document.getElementById('overviewDailyTable').innerHTML = curDaily.length ? curDaily.map(r => `
+          <tr>
+            <td class="py-2 px-3 font-medium">${r.date}</td>
+            <td class="py-2 px-3 text-right">${Number(r.impressions || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.calls || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.directions || 0).toLocaleString()}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">No daily rows found for ${curYm}.</td></tr>`;
+
+        // --- TAB 2: IMPRESSIONS BREAKOUT ---
+        const bCards = [
+          ['Desktop Maps', cur.desktopMaps, prev.desktopMaps],
+          ['Desktop Search', cur.desktopSearch, prev.desktopSearch],
+          ['Mobile Maps', cur.mobileMaps, prev.mobileMaps],
+          ['Mobile Search', cur.mobileSearch, prev.mobileSearch]
+        ];
+        document.getElementById('breakoutKpis').innerHTML = bCards.map(([label, c, p]) => {
+          const d = pctDelta(Number(c || 0), Number(p || 0));
+          return `
+            <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-3.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] text-slate-400">${label}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
+              </div>
+              <div class="text-xl font-extrabold mt-1 tabular-nums">${Number(c || 0).toLocaleString()}</div>
+              <div class="text-[10px] text-slate-500 tabular-nums">Prev yr: ${Number(p || 0).toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+
+        if (breakoutChart) breakoutChart.destroy();
+        breakoutChart = new Chart(document.getElementById('breakoutChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: curDaily.map(r => r.date),
+            datasets: [
+              { label: 'Desktop Maps', data: curDaily.map(r => Number(r.desktopMaps || 0)), borderColor: '#38bdf8', tension: 0.3 },
+              { label: 'Desktop Search', data: curDaily.map(r => Number(r.desktopSearch || 0)), borderColor: '#818cf8', tension: 0.3 },
+              { label: 'Mobile Maps', data: curDaily.map(r => Number(r.mobileMaps || 0)), borderColor: '#f59e0b', tension: 0.3 },
+              { label: 'Mobile Search', data: curDaily.map(r => Number(r.mobileSearch || 0)), borderColor: '#10b981', tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        document.getElementById('breakoutTable').innerHTML = curDaily.length ? curDaily.map(r => `
+          <tr>
+            <td class="py-2 px-3 font-medium">${r.date}</td>
+            <td class="py-2 px-3 text-right">${Number(r.desktopMaps || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.desktopSearch || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.mobileMaps || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.mobileSearch || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right font-semibold">${Number(r.impressions || 0).toLocaleString()}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No daily breakout rows for ${curYm}.</td></tr>`;
+
+        // --- TAB 3: OTHER ACTIONS (Clicks, Messages, Bookings, Menu) ---
+        const oCards = [
+          ['Website Clicks', cur.clicks, prev.clicks],
+          ['Messages', cur.messages, prev.messages],
+          ['Bookings', cur.bookings, prev.bookings],
+          ['Menu Clicks', cur.menuClicks, prev.menuClicks]
+        ];
+        document.getElementById('otherKpis').innerHTML = oCards.map(([label, c, p]) => {
+          const d = pctDelta(Number(c || 0), Number(p || 0));
+          return `
+            <div class="rounded-2xl bg-navy-800/90 border border-slate-800 p-3.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] text-slate-400">${label}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${d.cls}">${d.text}</span>
+              </div>
+              <div class="text-xl font-extrabold mt-1 tabular-nums">${Number(c || 0).toLocaleString()}</div>
+              <div class="text-[10px] text-slate-500 tabular-nums">Prev yr: ${Number(p || 0).toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+
+        if (otherChart) otherChart.destroy();
+        otherChart = new Chart(document.getElementById('otherChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: curDaily.map(r => r.date),
+            datasets: [
+              { label: 'Website Clicks', data: curDaily.map(r => Number(r.clicks || 0)), borderColor: '#38bdf8', tension: 0.3 },
+              { label: 'Messages', data: curDaily.map(r => Number(r.messages || 0)), borderColor: '#f43f5e', tension: 0.3 },
+              { label: 'Bookings', data: curDaily.map(r => Number(r.bookings || 0)), borderColor: '#a855f7', tension: 0.3 },
+              { label: 'Menu Clicks', data: curDaily.map(r => Number(r.menuClicks || 0)), borderColor: '#f59e0b', tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        document.getElementById('otherTable').innerHTML = curDaily.length ? curDaily.map(r => `
+          <tr>
+            <td class="py-2 px-3 font-medium">${r.date}</td>
+            <td class="py-2 px-3 text-right">${Number(r.clicks || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.messages || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.bookings || 0).toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${Number(r.menuClicks || 0).toLocaleString()}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400">No daily action rows for ${curYm}.</td></tr>`;
+
+        // --- TAB 4: KEYWORDS ---
+        const filteredKw = (state.keywords || []).filter(k => !curYm || k.month === curYm);
+        const kwRows = filteredKw.length ? filteredKw : (state.keywords || []);
+        document.getElementById('kwTable').innerHTML = kwRows.length ? kwRows.map(k => `
+          <tr><td class="py-2 px-3">${k.month}</td><td class="py-2 px-3">${k.keyword}</td><td class="py-2 px-3 text-right">${Number(k.impressions || 0).toLocaleString()}</td></tr>
+        `).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">No keyword rows yet.</td></tr>';
+
+        // --- TAB 5: LOGS ---
+        document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
+          <div class="rounded-2xl bg-navy-800 border border-slate-800 p-4">
+            <div class="text-xs font-mono text-slate-400">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
+            <pre class="text-xs mt-1 whitespace-pre-wrap break-words">${l.Details || l.details || JSON.stringify(l)}</pre>
+          </div>
+        `).join('') : '<div class="rounded-2xl bg-navy-800 border border-slate-800 p-6 text-center text-slate-400">No logs yet.</div>';
+      }
+
+      // --- EVENT LISTENERS ---
       document.getElementById('btnSyncNow').onclick = syncNow;
       document.getElementById('btnResetCache').onclick = () => {
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem('gbp_monitor_sg_full_perf_v1');
-        localStorage.removeItem('gbp_monitor_sg_perf_v1');
-        localStorage.removeItem('gbp_monitor_sg_clean_v1');
-        state.months = []; state.keywords = []; state.logs = []; render(); toast('Cache cleared.');
+        state.months = []; state.daily = []; state.dailyCache = {}; state.keywords = []; state.logs = [];
+        render(); toast('Cache cleared.');
       };
       document.getElementById('btnExportCsv').onclick = () => {
-        const header = 'month,impressions,desktopMaps,desktopSearch,mobileMaps,mobileSearch,calls,clicks,directions,messages,bookings,menuClicks';
-        const lines = (state.months || []).map(r => [r.month,r.impressions,r.desktopMaps,r.desktopSearch,r.mobileMaps,r.mobileSearch,r.calls,r.clicks,r.directions,r.messages,r.bookings,r.menuClicks].join(','));
+        const curYm = ymKey(state.selectedYear, state.selectedMonth);
+        const rows = getDailyForMonth(curYm);
+        const header = 'date,impressions,desktopMaps,desktopSearch,mobileMaps,mobileSearch,calls,clicks,directions,messages,bookings,menuClicks';
+        const lines = rows.map(r => [r.date,r.impressions,r.desktopMaps,r.desktopSearch,r.mobileMaps,r.mobileSearch,r.calls,r.clicks,r.directions,r.messages,r.bookings,r.menuClicks].join(','));
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([[header, ...lines].join('\n')], { type: 'text/csv' }));
-        a.download = 'stars-garage-full-performance.csv'; a.click();
+        a.download = 'stars-garage-' + curYm + '.csv'; a.click();
       };
-      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-      document.querySelectorAll('.tf-btn').forEach(b => b.onclick = () => { state.timeframe = b.dataset.tf; save(); render(); });
 
+      document.getElementById('selMonth').onchange = async (e) => {
+        state.selectedMonth = Number(e.target.value);
+        save();
+        render();
+        await Promise.all([
+          ensureMonthDailyLoaded(ymKey(state.selectedYear, state.selectedMonth)),
+          ensureMonthDailyLoaded(ymKey(state.selectedYear - 1, state.selectedMonth))
+        ]);
+        render();
+      };
+
+      document.getElementById('selYear').onchange = async (e) => {
+        state.selectedYear = Number(e.target.value);
+        save();
+        render();
+        await Promise.all([
+          ensureMonthDailyLoaded(ymKey(state.selectedYear, state.selectedMonth)),
+          ensureMonthDailyLoaded(ymKey(state.selectedYear - 1, state.selectedMonth))
+        ]);
+        render();
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+      document.querySelectorAll('.ov-metric-btn').forEach(b => b.onclick = () => {
+        state.overviewMetric = b.dataset.metric;
+        save();
+        render();
+      });
+
+      populateSelectors();
       setTab(state.activeTab);
       render();
       syncNow();
