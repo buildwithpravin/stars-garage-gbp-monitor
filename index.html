@@ -159,6 +159,42 @@
         padding: 4px;
         margin-top: 12px;
       }
+      .rpt-chart-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .rpt-chart-box {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        padding: 5px;
+      }
+      .rpt-chart-box-lbl {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.2pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 3px;
+      }
+      .rpt-chart-box img {
+        width: 100%;
+        max-height: 82px;
+        object-fit: contain;
+        display: block;
+      }
+      ul.rpt-bullets {
+        margin: 6px 0 10px 18px;
+        padding: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 8pt;
+        color: #1e293b;
+        line-height: 1.45;
+      }
+      ul.rpt-bullets li {
+        margin-bottom: 3px;
+      }
       .rpt-bo-split {
         display: grid;
         grid-template-columns: 2fr 1fr;
@@ -1912,10 +1948,20 @@
           return `<span class="${cls}">${txt}</span>`;
         }
 
-        const ovChartImg = renderCrispLineSnapshot(
+        const impChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.impressions ?? null), color: '#1d4ed8' }],
-          98
+          82
+        );
+        const callsChartImg = renderCrispLineSnapshot(
+          curDaily.map(r => r.date),
+          [{ data: curDaily.map(r => r.calls ?? null), color: '#0f766e' }],
+          82
+        );
+        const dirsChartImg = renderCrispLineSnapshot(
+          curDaily.map(r => r.date),
+          [{ data: curDaily.map(r => r.directions ?? null), color: '#b45309' }],
+          82
         );
         const boChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -2012,7 +2058,20 @@
                 <div class="rpt-kpi-sub">MoM: ${coloredDelta(dirs, mom?.directions)} • YoY: ${coloredDelta(dirs, prev?.directions)}</div>
               </div>
             </div>
-            <img class="rpt-chart-img" src="${ovChartImg}" alt="Daily Impressions Trend" />
+                        <div class="rpt-chart-grid-3">
+              <div class="rpt-chart-box">
+                <div class="rpt-chart-box-lbl">Impressions Daily</div>
+                <img src="${impChartImg}" alt="Daily Impressions Trend" />
+              </div>
+              <div class="rpt-chart-box">
+                <div class="rpt-chart-box-lbl">Calls Daily</div>
+                <img src="${callsChartImg}" alt="Daily Calls Trend" />
+              </div>
+              <div class="rpt-chart-box">
+                <div class="rpt-chart-box-lbl">Directions Daily</div>
+                <img src="${dirsChartImg}" alt="Daily Directions Trend" />
+              </div>
+            </div>
           </div>
 
           <div class="rpt-sec">
@@ -2054,9 +2113,53 @@
             <img class="rpt-chart-img" src="${actChartImg}" alt="Daily Actions Trend" />
           </div>
 
+        const momImp = Number(mom?.impressions ?? 0);
+        const momCalls = Number(mom?.calls ?? 0);
+        const momDirs = Number(mom?.directions ?? 0);
+        const momClicks = Number(mom?.clicks ?? 0);
+
+        const prevImp = Number(prev?.impressions ?? 0);
+        const prevCalls = Number(prev?.calls ?? 0);
+        const prevDirs = Number(prev?.directions ?? 0);
+        const prevClicks = Number(prev?.clicks ?? 0);
+
+        function fmtRatio(n, d) {
+          return (d > 0) ? ((n / d) * 100).toFixed(2) + '%' : 'N/A';
+        }
+        function fmtRatioChange(curN, curD, refN, refD, label) {
+          if (!cur || refD <= 0 || curD <= 0) return `<span class="pct-flat">N/A ${label}</span>`;
+          const curR = (curN / curD) * 100;
+          const refR = (refN / refD) * 100;
+          if (refR === 0) return `<span class="pct-flat">N/A ${label}</span>`;
+          const pct = Math.round(((curR - refR) / refR) * 100);
+          const cls = pct > 0 ? 'pct-pos' : (pct < 0 ? 'pct-neg' : 'pct-flat');
+          return `<span class="${cls}">${pct > 0 ? '+' : ''}${pct}% ${label}</span>`;
+        }
+
+        const callConvCur = fmtRatio(calls, imp);
+        const callConvMom = mom ? fmtRatio(momCalls, momImp) : 'N/A';
+        const callConvYoy = prev ? fmtRatio(prevCalls, prevImp) : 'N/A';
+
+        const dirConvCur = fmtRatio(dirs, imp);
+        const dirConvMom = mom ? fmtRatio(momDirs, momImp) : 'N/A';
+        const dirConvYoy = prev ? fmtRatio(prevDirs, prevImp) : 'N/A';
+
+        const clickConvCur = fmtRatio(clicks, imp);
+        const clickConvMom = mom ? fmtRatio(momClicks, momImp) : 'N/A';
+        const clickConvYoy = prev ? fmtRatio(prevClicks, prevImp) : 'N/A';
+
+        const sec4BulletsHtml = `
+          <ul class="rpt-bullets">
+            <li><strong>Call conversions</strong> were <strong>${callConvCur}</strong> in ${periodText}, compared to <strong>${callConvMom}</strong> last MoM (${fmtRatioChange(calls, imp, momCalls, momImp, 'MoM')}) and <strong>${callConvYoy}</strong> YoY (${fmtRatioChange(calls, imp, prevCalls, prevImp, 'YoY')}).</li>
+            <li><strong>Directions conversions</strong> were <strong>${dirConvCur}</strong> in ${periodText}, compared to <strong>${dirConvMom}</strong> last MoM (${fmtRatioChange(dirs, imp, momDirs, momImp, 'MoM')}) and <strong>${dirConvYoy}</strong> YoY (${fmtRatioChange(dirs, imp, prevDirs, prevImp, 'YoY')}).</li>
+            <li><strong>Clicks per impression</strong> were <strong>${clickConvCur}</strong> in ${periodText}, compared to <strong>${clickConvMom}</strong> last MoM (${fmtRatioChange(clicks, imp, momClicks, momImp, 'MoM')}) and <strong>${clickConvYoy}</strong> YoY (${fmtRatioChange(clicks, imp, prevClicks, prevImp, 'YoY')}).</li>
+          </ul>
+        `;
+
           <div class="rpt-sec">
             <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
             <p class="rpt-narrative">${insightsNarrative}</p>
+            ${sec4BulletsHtml}
             <div class="rpt-grid-4" style="margin-bottom:7px;">
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(calls, imp)}</div></div>
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(dirs, imp)}</div></div>
