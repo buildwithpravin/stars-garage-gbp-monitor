@@ -1786,11 +1786,273 @@
         `;
       }
 
+      function buildCommercialReportHtml() {
+        const curYm = ymKey(state.selectedYear, state.selectedMonth);
+        const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
+        const momYm = prevMonthYm(state.selectedYear, state.selectedMonth);
+        const periodText = formatPeriod(state.selectedYear, state.selectedMonth);
+        const prevPeriodText = formatPeriod(state.selectedYear - 1, state.selectedMonth);
+        const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
+
+        const cur = getMonthSummaryOrNull(curYm);
+        const prev = getMonthSummaryOrNull(prevYm);
+        const mom = getMonthSummaryOrNull(momYm);
+        const curDaily = getDailyForMonth(curYm);
+
+        const imp = cur ? Number(cur.impressions ?? 0) : 0;
+        const calls = cur ? Number(cur.calls ?? 0) : 0;
+        const dirs = cur ? Number(cur.directions ?? 0) : 0;
+        const clicks = cur ? Number(cur.clicks ?? 0) : 0;
+        const msgs = cur ? Number(cur.messages ?? 0) : 0;
+        const bookings = cur ? Number(cur.bookings ?? 0) : 0;
+        const menu = cur ? Number(cur.menuClicks ?? 0) : 0;
+
+        const dm = cur ? Number(cur.desktopMaps ?? 0) : 0;
+        const ds = cur ? Number(cur.desktopSearch ?? 0) : 0;
+        const mm = cur ? Number(cur.mobileMaps ?? 0) : 0;
+        const ms = cur ? Number(cur.mobileSearch ?? 0) : 0;
+        const boSum = dm + ds + mm + ms;
+
+        const mobilePct = boSum > 0 ? Math.round(((mm + ms) / boSum) * 100) : 0;
+        const desktopPct = boSum > 0 ? 100 - mobilePct : 0;
+        const mapsPct = boSum > 0 ? Math.round(((dm + mm) / boSum) * 100) : 0;
+        const searchPct = boSum > 0 ? 100 - mapsPct : 0;
+
+        const fmtN = (v) => (v === null || v === undefined || v === '') ? 'No data' : Number(v).toLocaleString();
+        const fmtPct = (num, den) => (den > 0 ? ((Number(num || 0) / Number(den)) * 100).toFixed(2) + '%' : 'N/A');
+
+        const coloredDelta = (curV, prevV, suffix = '') => {
+          if (prevV === null || prevV === undefined || Number(prevV) === 0) return `<span class="pct-flat">N/A${suffix}</span>`;
+          const pct = Math.round(((Number(curV ?? 0) - Number(prevV)) / Number(prevV)) * 100);
+          const cls = pct > 0 ? 'pct-pos' : (pct < 0 ? 'pct-neg' : 'pct-flat');
+          const sign = pct > 0 ? '+' : '';
+          return `<span class="${cls}">${sign}${pct}%${suffix}</span>`;
+        };
+
+        const pctSpan = (curV, prevV, suffix = '') => {
+          if (prevV === null || prevV === undefined || Number(prevV) === 0) return `<span class="pct-flat">N/A${suffix}</span>`;
+          const pct = Math.round(((Number(curV ?? 0) - Number(prevV)) / Number(prevV)) * 100);
+          const cls = pct > 0 ? 'pct-pos' : (pct < 0 ? 'pct-neg' : 'pct-flat');
+          const sign = pct > 0 ? '+' : '';
+          return `<span class="${cls}"><strong>${sign}${pct}%</strong>${suffix}</span>`;
+        };
+
+        const boldNums = (txt) => String(txt).replace(/\b\d+(?:[.,]\d+)?%?\b/g, (m) => `<strong>${m}</strong>`);
+
+        const chartToImg = (id) => {
+          const c = document.getElementById(id);
+          if (!c || !c.toDataURL) return '';
+          try { return c.toDataURL('image/png', 1.0); } catch (_) { return ''; }
+        };
+        const ovChartImg = chartToImg('overviewChart');
+        const boChartImg = chartToImg('breakoutChart');
+        const boPieImg = chartToImg('breakoutPieChart');
+        const actChartImg = chartToImg('otherChart');
+
+        // Anomalies (>2x or <0.5x median impressions)
+        const impVals = curDaily.map(d => Number(d.impressions ?? 0)).filter(v => v > 0).sort((a, b) => a - b);
+        const med = impVals.length ? impVals[Math.floor(impVals.length / 2)] : 0;
+        const anomalies = med > 0
+          ? curDaily.filter(d => {
+              const v = Number(d.impressions ?? 0);
+              return v > med * 2 || (v > 0 && v < med * 0.5);
+            })
+          : [];
+        const anomHtml = anomalies.length
+          ? anomalies.slice(0, 5).map(d => {
+              const v = Number(d.impressions ?? 0);
+              const tag = v > med * 2 ? 'SPIKE' : 'DROP';
+              return `<div class="rpt-anom-item"><span>${d.date} (${fmtN(v)})</span><strong>${tag}</strong></div>`;
+            }).join('')
+          : '<div class="rpt-anom-item"><span>No spikes or drops flagged</span><strong>OK</strong></div>';
+
+        // Keywords for report
+        const rawKw = (state.keywordsCache && Array.isArray(state.keywordsCache[curYm]))
+          ? state.keywordsCache[curYm]
+          : (Array.isArray(state.keywords) ? state.keywords : []);
+        const kwRows = rawKw
+          .map(k => [
+            String(k.month || k.Month || k[0] || curYm),
+            String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim(),
+            Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0)
+          ])
+          .filter(r => r[1])
+          .sort((a, b) => b[2] - a[2]);
+
+        const topMonthRows = kwRows.slice(0, 5);
+        const topMonthHtml = topMonthRows.length
+          ? topMonthRows.map(r => `<li>${r[1]} — <strong>${r[2] === 15 ? '&lt;15' : fmtN(r[2])}</strong></li>`).join('')
+          : '<li>No monthly keywords</li>';
+
+        const yearAgg = {};
+        if (state.keywordsCache && typeof state.keywordsCache === 'object') {
+          Object.keys(state.keywordsCache).forEach(ym => {
+            if (String(ym).startsWith(state.selectedYear + '-') && Array.isArray(state.keywordsCache[ym])) {
+              state.keywordsCache[ym].forEach(k => {
+                const kw = String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim();
+                const v = Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0);
+                if (!kw) return;
+                yearAgg[kw] = (yearAgg[kw] || 0) + v;
+              });
+            }
+          });
+        }
+        const topYearRows = Object.entries(yearAgg).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const topYearHtml = topYearRows.length
+          ? topYearRows.map(([kw, v]) => `<li>${kw} — <strong>${fmtN(v)}</strong></li>`).join('')
+          : '<li>No annual keywords</li>';
+
+        const overviewNarrative = `In ${periodText}, total impressions reached <strong>${fmtN(imp)}</strong> compared to ${mom ? `<strong>${fmtN(mom.impressions)}</strong>` : 'no prior-month data'} in ${boldNums(momYm)} (${pctSpan(imp, mom?.impressions, ' MoM')}) and ${prev ? `<strong>${fmtN(prev.impressions)}</strong>` : 'no prior-year data'} in ${boldNums(prevPeriodText)} (${pctSpan(imp, prev?.impressions, ' YoY')}). Phone calls totaled <strong>${fmtN(calls)}</strong> (${pctSpan(calls, mom?.calls, ' MoM')}) while direction requests reached <strong>${fmtN(dirs)}</strong> (${pctSpan(dirs, mom?.directions, ' MoM')}). These <strong>3</strong> headline indicators anchor the top and bottom of your local funnel. Impressions reflect how often Google surfaces your profile during discovery, whereas calls and directions measure decisive customer intent where people actively try to reach your team or drive to your door. Comparing month-over-month and year-over-year movements reveals whether demand is expanding structurally or merely riding seasonal fluctuations. When visibility rises without matching calls or directions, listing accuracy, photos, hours, or competitive reviews usually need attention; when conversions climb faster than views, your profile is converting efficiently and merits sustained promotion.`;
+
+        const breakoutNarrative = boSum > 0
+          ? `Mobile surfaces generated <span class="pct-pos"><strong>${mobilePct}%</strong></span> of tracked breakout impressions versus <strong>${desktopPct}%</strong> on desktop, while Maps accounted for <strong>${mapsPct}%</strong> compared to <strong>${searchPct}%</strong> on Search. Breaking impressions down by surface and device exposes the mechanics behind headline traffic that aggregate totals hide. Mobile Maps activity generally signals immediate, location-bound needs such as nearby repairs, urgent visits, or same-day availability, while Search impressions capture broader informational queries and comparison shopping. Desktop traffic often reflects planned research, fleet or household budgeting, or multi-stop coordination. Tracking both shares over time matters because a sharp drop on one channel can mask stability on another. If mobile Maps leads, prioritizing fresh exterior photos, accurate pin placement, and responsive call handling protects high-intent revenue; if Search lags, refining primary and secondary categories and service descriptions helps capture earlier-stage demand.`
+          : `Surface and device breakout totals are not yet populated for ${boldNums(curYm)}, so mobile versus desktop and Maps versus Search shares cannot be calculated for this period. Once synced, this breakdown matters because aggregate impressions can hide major shifts in how customers discover your business. Mobile Maps traffic typically represents urgent, on-the-go buyers looking for immediate proximity and directions, whereas Search impressions capture broader queries and side-by-side evaluation. Desktop views frequently indicate planned research or business inquiries. Reviewing these channels alongside prior-year baselines prevents overreacting to single-surface noise and guides where to focus photos, categories, hours, and local posts so the highest-converting discovery path stays competitive.`;
+
+        const actionsNarrative = `Secondary engagement in ${periodText} produced <strong>${fmtN(clicks)}</strong> website clicks, <strong>${fmtN(msgs)}</strong> messages, <strong>${fmtN(bookings)}</strong> bookings, and <strong>${fmtN(menu)}</strong> menu clicks. While phone calls and directions often dominate executive scorecards, secondary actions capture customers whose buying journey requires extra verification before committing. Website clicks indicate visitors checking pricing, service scope, credentials, or promotions; messages show prospects preferring written confirmation; bookings reflect direct scheduling intent; and menu or catalog clicks show shoppers exploring specific offerings. Monitoring these metrics matters because a dip in calls paired with steady or rising clicks or bookings can signal changing customer habits rather than lost demand. Conversely, high impressions with near-zero secondary clicks point to friction such as outdated links, unclear service labels, or missing appointment options that should be audited promptly.`;
+
+        const insightsNarrative = `Call conversion sits at <strong>${fmtPct(calls, imp)}</strong> of impressions, directions at <strong>${fmtPct(dirs, imp)}</strong>, and website clicks at <strong>${fmtPct(clicks, imp)}</strong>, with <strong>${curDaily.length}</strong> of <strong>${daysInMonth}</strong> daily records cached. Diagnostic ratios and data-health checks matter because raw volume alone can mislead operators when tracking is incomplete or traffic quality shifts. Conversion percentages normalize engagement against reach, showing whether extra visibility is attracting qualified local buyers or broad, low-intent impressions. Completeness confirms whether daily rows are missing due to sync delays or API limits, while spike and drop markers isolate unusual days caused by promotions, holidays, weather, or reporting anomalies. Pairing these guardrails with surface mix ensures leadership decisions rest on verified operational signals rather than unadjusted totals or partial exports.`;
+
+        const kwNarrative = `This section summarizes <strong>${kwRows.length}</strong> tracked search keywords for ${periodText}, pairing monthly leaders with cumulative <strong>${state.selectedYear}</strong> rankings and noting Google's privacy threshold for low-volume queries. Keyword data matters because it translates anonymous profile views into real customer language, revealing which services, neighborhoods, or problem statements trigger discovery. Comparing monthly leaders against annual totals distinguishes recurring core demand from temporary campaigns or seasonal spikes. When high-intent service terms climb, aligning GBP services, Q&amp;A entries, and landing pages reinforces relevance; when branded queries dominate over non-branded terms, expanding category coverage and review velocity becomes essential to capture net-new customers who do not yet know your name.`;
+
+        return `
+          <div class="rpt-compact">
+            <div class="rpt-masthead">
+              <div>
+                <h1 class="rpt-title">Google Business Profile Performance Report</h1>
+                <div class="rpt-subtitle">Commercial Monitoring &amp; Diagnostic Summary</div>
+              </div>
+              <div class="rpt-meta">
+                <div><strong>Reporting Period:</strong> ${periodText} (${curYm})</div>
+                <div><strong>Last Sync:</strong> ${state.lastSync}</div>
+                <div><strong>Prepared:</strong> ${new Date().toLocaleString()}</div>
+              </div>
+            </div>
+
+            <div class="rpt-sec">
+              <div class="rpt-sec-title">1. Executive Overview</div>
+              <p class="rpt-narrative">${overviewNarrative}</p>
+              <div class="rpt-grid-3">
+                <div class="rpt-kpi">
+                  <div class="rpt-kpi-lbl">Total Impressions</div>
+                  <div class="rpt-kpi-val">${cur ? fmtN(imp) : 'No data'}</div>
+                  <div class="rpt-kpi-sub">MoM: ${coloredDelta(imp, mom?.impressions)} • YoY: ${coloredDelta(imp, prev?.impressions)}</div>
+                </div>
+                <div class="rpt-kpi">
+                  <div class="rpt-kpi-lbl">Phone Calls</div>
+                  <div class="rpt-kpi-val">${cur ? fmtN(calls) : 'No data'}</div>
+                  <div class="rpt-kpi-sub">MoM: ${coloredDelta(calls, mom?.calls)} • YoY: ${coloredDelta(calls, prev?.calls)}</div>
+                </div>
+                <div class="rpt-kpi">
+                  <div class="rpt-kpi-lbl">Direction Requests</div>
+                  <div class="rpt-kpi-val">${cur ? fmtN(dirs) : 'No data'}</div>
+                  <div class="rpt-kpi-sub">MoM: ${coloredDelta(dirs, mom?.directions)} • YoY: ${coloredDelta(dirs, prev?.directions)}</div>
+                </div>
+              </div>
+              ${ovChartImg ? `<img class="rpt-chart-img" src="${ovChartImg}" alt="Daily Impressions Trend" />` : ''}
+            </div>
+
+            <div class="rpt-sec">
+              <div class="rpt-sec-title">2. Impressions Breakout (Surface &amp; Device)</div>
+              <p class="rpt-narrative">${breakoutNarrative}</p>
+              <table class="rpt-tbl">
+                <thead>
+                  <tr>
+                    <th>Channel / Device</th>
+                    <th class="num">Current (${curYm})</th>
+                    <th class="num">Share</th>
+                    <th class="num">Prior Year (${prevYm})</th>
+                    <th class="num">YoY Change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Desktop Maps</td><td class="num">${cur ? fmtN(dm) : 'No data'}</td><td class="num">${boSum ? Math.round((dm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopMaps) : 'N/A'}</td><td class="num">${coloredDelta(dm, prev?.desktopMaps)}</td></tr>
+                  <tr><td>Desktop Search</td><td class="num">${cur ? fmtN(ds) : 'No data'}</td><td class="num">${boSum ? Math.round((ds / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopSearch) : 'N/A'}</td><td class="num">${coloredDelta(ds, prev?.desktopSearch)}</td></tr>
+                  <tr><td>Mobile Maps</td><td class="num">${cur ? fmtN(mm) : 'No data'}</td><td class="num">${boSum ? Math.round((mm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileMaps) : 'N/A'}</td><td class="num">${coloredDelta(mm, prev?.mobileMaps)}</td></tr>
+                  <tr><td>Mobile Search</td><td class="num">${cur ? fmtN(ms) : 'No data'}</td><td class="num">${boSum ? Math.round((ms / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileSearch) : 'N/A'}</td><td class="num">${coloredDelta(ms, prev?.mobileSearch)}</td></tr>
+                </tbody>
+              </table>
+              <div class="rpt-bo-split">
+                ${boChartImg ? `<img class="rpt-chart-img" style="margin-top:0;" src="${boChartImg}" alt="Daily Breakout Trend" />` : ''}
+                <div class="rpt-bo-pie-box">
+                  ${boPieImg ? `<img class="rpt-bo-pie-img" src="${boPieImg}" alt="Breakout Share Pie Chart" />` : ''}
+                  <div class="rpt-bo-pie-lbl">Breakout Share</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rpt-sec rpt-sec-break">
+              <div class="rpt-sec-title">3. Other Customer Actions</div>
+              <p class="rpt-narrative">${actionsNarrative}</p>
+              <div class="rpt-grid-4">
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Website Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(clicks) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(clicks, prev?.clicks)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Messages</div><div class="rpt-kpi-val">${cur ? fmtN(msgs) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(msgs, prev?.messages)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Bookings</div><div class="rpt-kpi-val">${cur ? fmtN(bookings) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(bookings, prev?.bookings)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Menu Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(menu) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(menu, prev?.menuClicks)}</div></div>
+              </div>
+              ${actChartImg ? `<img class="rpt-chart-img" src="${actChartImg}" alt="Daily Actions Trend" />` : ''}
+            </div>
+
+            <div class="rpt-sec">
+              <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
+              <p class="rpt-narrative">${insightsNarrative}</p>
+              <div class="rpt-grid-4" style="margin-bottom:6px;">
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPct(calls, imp)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPct(dirs, imp)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Clicks / Impression</div><div class="rpt-kpi-val">${fmtPct(clicks, imp)}</div></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Completeness</div><div class="rpt-kpi-val">${curDaily.length} / ${daysInMonth} d</div></div>
+              </div>
+              <div class="rpt-grid-2">
+                <div class="rpt-kpi">
+                  <div class="rpt-kpi-lbl">Surface &amp; Device Mix</div>
+                  <div class="rpt-chip-grid">
+                    <div class="rpt-chip"><span>Desktop Maps</span><strong>${boSum ? Math.round((dm / boSum) * 100) + '%' : 'N/A'}</strong></div>
+                    <div class="rpt-chip"><span>Desktop Search</span><strong>${boSum ? Math.round((ds / boSum) * 100) + '%' : 'N/A'}</strong></div>
+                    <div class="rpt-chip"><span>Mobile Maps</span><strong>${boSum ? Math.round((mm / boSum) * 100) + '%' : 'N/A'}</strong></div>
+                    <div class="rpt-chip"><span>Mobile Search</span><strong>${boSum ? Math.round((ms / boSum) * 100) + '%' : 'N/A'}</strong></div>
+                  </div>
+                </div>
+                <div class="rpt-kpi">
+                  <div class="rpt-kpi-lbl">Spike &amp; Drop Markers</div>
+                  <div>${anomHtml}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rpt-sec rpt-sec-break">
+              <div class="rpt-sec-title">5. Search Keywords (${periodText})</div>
+              <p class="rpt-narrative">${kwNarrative}</p>
+              <div class="rpt-grid-2" style="margin-bottom:6px;">
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${state.selectedYear}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topYearHtml}</ol></div>
+                <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${periodText}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topMonthHtml}</ol></div>
+              </div>
+              <table class="rpt-tbl">
+                <thead><tr><th>Month</th><th>Keyword</th><th class="num">Impressions</th></tr></thead>
+                <tbody>
+                  ${kwRows.length ? kwRows.slice(0, 18).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2] === 15 ? '&lt;15 (low impressions)' : fmtN(r[2])}</td></tr>`).join('') : `<tr><td colspan="3">No keyword rows available for ${curYm}.</td></tr>`}
+                </tbody>
+              </table>
+              <div class="rpt-note">Note: Values shown as "&lt;15 (low impressions)" reflect Google's privacy threshold for low-volume search terms.</div>
+            </div>
+
+            <div class="rpt-footer">
+              <span>Google Business Profile Monitor • Commercial Report</span>
+              <span>Confidential — Internal / Client Review</span>
+            </div>
+          </div>
+        `;
+      }
+
       document.getElementById('btnPrintReport').onclick = () => {
         render();
         const container = document.getElementById('commercialPrintReport');
-        if (container) container.innerHTML = buildCommercialReportHtml();
-        setTimeout(() => window.print(), 80);
+        if (container) {
+          container.innerHTML = buildCommercialReportHtml();
+          container.setAttribute('aria-hidden', 'false');
+        }
+        setTimeout(() => {
+          window.print();
+          if (container) container.setAttribute('aria-hidden', 'true');
+        }, 120);
       };
       document.getElementById('btnExportCsv').onclick = () => {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
