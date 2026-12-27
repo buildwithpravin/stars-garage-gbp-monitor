@@ -30,7 +30,7 @@
       --bg-panel-alt: #f0f3f7;
       --border-hairline: #dde2ea;
       --border-subtle: #e8ecf2;
-      --text-primary: #111827;
+      --text-primary: #19827;
       --text-secondary: #4b5563;
       --text-muted: #6b7280;
       --accent-primary: #1d4ed8;
@@ -83,7 +83,7 @@
     }
     /* Topic color tokens (accessible in both Light & Dark modes) */
     .topic-impressions { --topic-color: #1d4ed8; --topic-bg: rgba(29, 78, 216, 0.10); }
-    .topic-calls { --topic-color: #0f766e; --topic-bg: rgba(15, 118, 110, 0.10); }
+    .topic-calls { --topic-color: #0f766e; --topic-bg: rgba(15, 98, 110, 0.10); }
     .topic-directions { --topic-color: #b45309; --topic-bg: rgba(180, 83, 9, 0.11); }
     .topic-desktop-maps { --topic-color: #0369a1; --topic-bg: rgba(3, 105, 161, 0.10); }
     .topic-desktop-search { --topic-color: #4338ca; --topic-bg: rgba(67, 56, 202, 0.10); }
@@ -136,7 +136,7 @@
         display: block !important;
         position: static !important;
         width: 100% !important;
-        color: #111827 !important;
+        color: #19827 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -145,42 +145,42 @@
       .pct-flat { color: #64748b !important; font-weight: 600; }
       .rpt-narrative {
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 8.2pt;
+        font-size: 8.1pt;
         color: #334155;
-        margin: 0 0 6px 0;
-        line-height: 1.38;
+        margin: 0 0 12px 0;
+        line-height: 1.48;
       }
       .rpt-chart-img {
         width: 100%;
-        max-height: 118px;
+        max-height: 98px;
         object-fit: contain;
         border: 1px solid #cbd5e1;
         background: #ffffff;
-        padding: 3px;
-        margin-top: 5px;
+        padding: 4px;
+        margin-top: 12px;
       }
       .rpt-bo-split {
         display: grid;
         grid-template-columns: 2fr 1fr;
-        gap: 8px;
+        gap: 14px;
         align-items: center;
-        margin-top: 5px;
+        margin-top: 12px;
       }
       .rpt-bo-split .rpt-chart-img,
       .rpt-bo-split .rpt-pie-img {
         margin-top: 0;
-        max-height: 122px;
+        max-height: 102px;
       }
       .rpt-chip-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 5px;
-        margin-top: 5px;
+        gap: 8px;
+        margin-top: 8px;
       }
       .rpt-chip {
         border: 1px solid #cbd5e1;
         background: #f8fafc;
-        padding: 4px 7px;
+        padding: 6px 9px;
         font-family: "Inter", Arial, sans-serif;
         font-size: 7.8pt;
         color: #334155;
@@ -191,19 +191,19 @@
       .rpt-anom-item {
         border: 1px solid #cbd5e1;
         background: #f8fafc;
-        padding: 4px 7px;
+        padding: 6px 9px;
         font-family: "Inter", Arial, sans-serif;
         font-size: 7.8pt;
         color: #334155;
         display: flex;
         justify-content: space-between;
-        margin-top: 4px;
+        margin-top: 6px;
       }
       .rpt-masthead {
         border-top: 3px solid #0f172a;
         border-bottom: 1.5px solid #0f172a;
-        padding: 10px 0 8px 0;
-        margin-bottom: 14px;
+        padding: 10px 0 9px 0;
+        margin-bottom: 18px;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
@@ -231,14 +231,18 @@
         text-align: right;
       }
       .rpt-sec {
-        margin-top: 9px;
+        margin-top: 22px;
         page-break-inside: avoid;
         break-inside: avoid;
         break-after: auto;
       }
+      .rpt-sec-first {
+        margin-top: 14px;
+      }
       .rpt-page-break {
         page-break-before: always;
         break-before: always;
+        margin-top: 0;
       }
       .rpt-sec-title {
         font-family: "Inter", Arial, sans-serif;
@@ -248,27 +252,27 @@
         letter-spacing: 0.06em;
         color: #0f172a;
         border-bottom: 1px solid #94a3b8;
-        padding-bottom: 3px;
-        margin-bottom: 7px;
+        padding-bottom: 4px;
+        margin-bottom: 14px;
       }
       .rpt-grid-3 {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
+        gap: 12px;
       }
       .rpt-grid-4 {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
+        gap: 12px;
       }
       .rpt-grid-2 {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        gap: 14px;
       }
       .rpt-kpi {
         border: 1px solid #cbd5e1;
-        padding: 7px 9px;
+        padding: 9px 11px;
         background: #f8fafc;
       }
       .rpt-kpi-lbl {
@@ -306,8 +310,11 @@
         border: 1px solid #0f172a;
       }
       table.rpt-tbl th.num, table.rpt-tbl td.num { text-align: right; }
+      table.rpt-tbl {
+        margin-top: 10px;
+      }
       table.rpt-tbl td {
-        padding: 4.5px 7px;
+        padding: 5.5px 8px;
         border: 1px solid #cbd5e1;
       }
       table.rpt-tbl tbody tr:nth-child(even) { background: #f8fafc; }
@@ -669,7 +676,7 @@
           ctx.font = '700 11px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillStyle = isDark ? '#e6e9ef' : '#111827';
+          ctx.fillStyle = isDark ? '#e6e9ef' : '#19827';
 
           bars.forEach((bar, idx) => {
             const x = bar.x;
@@ -1798,7 +1805,7 @@
         return canvas.toDataURL('image/png');
       }
 
-      function renderCrispPieSnapshot(labels, values, colors, heightPx = 122) {
+      function renderCrispPieSnapshot(labels, values, colors, heightPx = 102) {
         const canvas = document.createElement('canvas');
         canvas.width = 480;
         canvas.height = heightPx * 2;
@@ -1908,7 +1915,7 @@
         const ovChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.impressions ?? null), color: '#1d4ed8' }],
-          118
+          98
         );
         const boChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -1918,13 +1925,13 @@
             { data: curDaily.map(r => r.mobileMaps ?? null), color: '#d97706' },
             { data: curDaily.map(r => r.mobileSearch ?? null), color: '#059669' }
           ],
-          122
+          102
         );
         const boPieImg = renderCrispPieSnapshot(
           ['Desktop Maps', 'Desktop Search', 'Mobile Maps', 'Mobile Search'],
           [dm, ds, mm, ms],
           ['#0284c7', '#4f46e5', '#d97706', '#059669'],
-          122
+          102
         );
         const actChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -1934,7 +1941,7 @@
             { data: curDaily.map(r => r.bookings ?? null), color: '#7e22ce' },
             { data: curDaily.map(r => r.menuClicks ?? null), color: '#d97706' }
           ],
-          118
+          98
         );
 
         const kwRows = Array.from(document.querySelectorAll('#kwTable tr')).map(tr =>
@@ -1985,7 +1992,7 @@
           </div>
 
           <!-- PAGE 1: Sections 1 & 2 -->
-          <div class="rpt-sec">
+          <div class="rpt-sec rpt-sec-first">
             <div class="rpt-sec-title">1. Executive Overview</div>
             <p class="rpt-narrative">${overviewNarrative}</p>
             <div class="rpt-grid-3">
