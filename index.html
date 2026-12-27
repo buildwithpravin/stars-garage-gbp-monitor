@@ -145,19 +145,31 @@
       .pct-flat { color: #64748b !important; font-weight: 600; }
       .rpt-narrative {
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 9pt;
+        font-size: 8.2pt;
         color: #334155;
-        margin: 0 0 8px 0;
-        line-height: 1.48;
+        margin: 0 0 6px 0;
+        line-height: 1.38;
       }
       .rpt-chart-img {
         width: 100%;
-        max-height: 132px;
+        max-height: 118px;
         object-fit: contain;
         border: 1px solid #cbd5e1;
         background: #ffffff;
         padding: 3px;
-        margin-top: 6px;
+        margin-top: 5px;
+      }
+      .rpt-bo-split {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-top: 5px;
+      }
+      .rpt-bo-split .rpt-chart-img,
+      .rpt-bo-split .rpt-pie-img {
+        margin-top: 0;
+        max-height: 122px;
       }
       .rpt-chip-grid {
         display: grid;
@@ -219,12 +231,12 @@
         text-align: right;
       }
       .rpt-sec {
-        margin-top: 12px;
+        margin-top: 9px;
         page-break-inside: avoid;
         break-inside: avoid;
         break-after: auto;
       }
-      .rpt-sec-break {
+      .rpt-page-break {
         page-break-before: always;
         break-before: always;
       }
@@ -1786,6 +1798,72 @@
         return canvas.toDataURL('image/png');
       }
 
+      function renderCrispPieSnapshot(labels, values, colors, heightPx = 122) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = heightPx * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const total = values.reduce((a, b) => a + Number(b || 0), 0);
+        const cx = canvas.width * 0.34;
+        const cy = canvas.height * 0.52;
+        const r = Math.min(cx - 18, cy - 16);
+
+        if (total <= 0) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 16px Inter, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('No breakout data', cx, cy);
+          return canvas.toDataURL('image/png');
+        }
+
+        let start = -Math.PI / 2;
+        values.forEach((v, i) => {
+          const val = Number(v || 0);
+          const slice = (val / total) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, start + slice);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          if (slice > 0.25) {
+            const mid = start + slice / 2;
+            const lx = cx + Math.cos(mid) * (r * 0.62);
+            const ly = cy + Math.sin(mid) * (r * 0.62);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 15px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Math.round((val / total) * 100) + '%', lx, ly);
+          }
+          start += slice;
+        });
+
+        // Legend on right
+        const legX = canvas.width * 0.63;
+        let legY = 26;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        labels.forEach((lbl, i) => {
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fillRect(legX, legY - 8, 16, 16);
+          ctx.fillStyle = '#1f2937';
+          ctx.font = '600 15px Inter, Arial, sans-serif';
+          const pct = Math.round((Number(values[i] || 0) / total) * 100);
+          ctx.fillText(`${lbl} (${pct}%)`, legX + 24, legY);
+          legY += 34;
+        });
+
+        return canvas.toDataURL('image/png');
+      }
+
       function buildCommercialReportHtml() {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
         const momYm = prevMonthYm(state.selectedYear, state.selectedMonth);
@@ -1813,8 +1891,9 @@
         const ms = Number(cur?.mobileSearch ?? 0);
         const boSum = dm + ds + mm + ms;
 
-        const fmtN = v => (v === null || v === undefined || v === '') ? 'No data' : Number(v).toLocaleString();
-        const fmtPct = (n, d) => d > 0 ? ((n / d) * 100).toFixed(2) + '%' : 'N/A';
+        const fmtN = v => (v === null || v === undefined || v === '') ? 'No data' : `<strong>${Number(v).toLocaleString()}</strong>`;
+        const fmtPctBold = (n, d) => d > 0 ? `<strong>${((n / d) * 100).toFixed(2)}%</strong>` : 'N/A';
+        const fmtPctPlain = (n, d) => d > 0 ? ((n / d) * 100).toFixed(2) + '%' : 'N/A';
 
         function coloredDelta(c, p, suffix = '') {
           if (!cur || p === null || p === undefined || Number(p) === 0) {
@@ -1829,7 +1908,7 @@
         const ovChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.impressions ?? null), color: '#1d4ed8' }],
-          140
+          118
         );
         const boChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -1839,7 +1918,13 @@
             { data: curDaily.map(r => r.mobileMaps ?? null), color: '#d97706' },
             { data: curDaily.map(r => r.mobileSearch ?? null), color: '#059669' }
           ],
-          140
+          122
+        );
+        const boPieImg = renderCrispPieSnapshot(
+          ['Desktop Maps', 'Desktop Search', 'Mobile Maps', 'Mobile Search'],
+          [dm, ds, mm, ms],
+          ['#0284c7', '#4f46e5', '#d97706', '#059669'],
+          122
         );
         const actChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -1849,7 +1934,7 @@
             { data: curDaily.map(r => r.bookings ?? null), color: '#7e22ce' },
             { data: curDaily.map(r => r.menuClicks ?? null), color: '#d97706' }
           ],
-          135
+          118
         );
 
         const kwRows = Array.from(document.querySelectorAll('#kwTable tr')).map(tr =>
@@ -1878,13 +1963,13 @@
         const mapsPct = boSum > 0 ? Math.round(((dm + mm) / boSum) * 100) : 0;
         const searchPct = boSum > 0 ? 100 - mapsPct : 0;
 
-        const overviewNarrative = `In ${periodText}, total impressions reached ${fmtN(imp)} compared to ${mom ? fmtN(mom.impressions) : 'no prior-month data'} in ${momYm} (${coloredDelta(imp, mom?.impressions, ' MoM')}) and ${prev ? fmtN(prev.impressions) : 'no prior-year data'} in ${prevPeriodText} (${coloredDelta(imp, prev?.impressions, ' YoY')}). Phone calls totaled ${fmtN(calls)} (${coloredDelta(calls, mom?.calls, ' MoM')}) while direction requests reached ${fmtN(dirs)} (${coloredDelta(dirs, mom?.directions, ' MoM')}). Together, these three headline indicators measure top-of-funnel visibility and high-intent customer demand: rising impressions show broader local discovery, whereas calls and directions indicate how reliably searchers are turning into phone inquiries and physical visits.`;
+        const overviewNarrative = `In ${periodText}, total Google Business Profile impressions reached ${fmtN(imp)} compared to ${mom ? fmtN(mom.impressions) : 'no prior-month records'} in ${momYm} (${coloredDelta(imp, mom?.impressions, ' MoM')}) and ${prev ? fmtN(prev.impressions) : 'no prior-year records'} in ${prevPeriodText} (${coloredDelta(imp, prev?.impressions, ' YoY')}). Phone calls totaled ${fmtN(calls)} (${coloredDelta(calls, mom?.calls, ' MoM')}, ${coloredDelta(calls, prev?.calls, ' YoY')}) while direction requests reached ${fmtN(dirs)} (${coloredDelta(dirs, mom?.directions, ' MoM')}, ${coloredDelta(dirs, prev?.directions, ' YoY')}). These headline figures matter because they establish the full local funnel from discovery to commitment: impressions reflect how often the listing surfaces for nearby demand, whereas calls and directions measure whether searchers trust the profile enough to contact the business or visit in person. Tracking both month-over-month momentum and year-over-year baselines helps separate seasonal cycles from structural visibility gains.`;
         const breakoutNarrative = boSum > 0
-          ? `Mobile surfaces generated ${mobilePct}% of tracked breakout impressions versus ${desktopPct}% on desktop, while Maps accounted for ${mapsPct}% compared to ${searchPct}% on Search. Understanding this split matters because mobile Maps traffic reflects immediate on-the-go intent (drivers and nearby customers), whereas Search visibility captures broader research queries. Rebalancing photos, categories, and service descriptions toward the dominant surface protects core demand and uncovers under-indexed channels.`
-          : `Surface and device breakout totals are not yet populated for ${curYm}. Once synced, comparing mobile versus desktop and Maps versus Search clarifies whether visibility gains come from local map packs or broader web discovery.`;
-        const actionsNarrative = `Secondary engagement in ${periodText} produced ${fmtN(clicks)} website clicks, ${fmtN(msgs)} messages, ${fmtN(bookings)} bookings, and ${fmtN(menu)} menu clicks. These actions matter because not every customer prefers calling immediately; strong website clicks and booking/menu interactions show that your profile answers questions, builds trust, and captures leads across multiple conversion paths.`;
-        const insightsNarrative = `Call conversion sits at ${fmtPct(calls, imp)} of impressions, directions at ${fmtPct(dirs, imp)}, and website clicks at ${fmtPct(clicks, imp)}, with ${curDaily.length} of ${daysInMonth} daily records cached. These ratios and health checks matter because raw volume can be misleading if tracking is incomplete or traffic is low-intent; monitoring conversion rates alongside completeness and spike/drop markers confirms whether shifts reflect genuine demand or data gaps.`;
-        const kwNarrative = `This section summarizes ${kwRows.length} tracked search keywords for ${periodText}, pairing monthly leaders with cumulative ${state.selectedYear} rankings. Keyword patterns matter because they reveal the exact phrasing and service needs customers use before choosing a business, helping guide GBP attributes, posts, and future service offerings.`;
+          ? `Surface and device breakout impressions totaled ${fmtN(boSum)}, with mobile generating <strong>${mobilePct}%</strong> versus <strong>${desktopPct}%</strong> on desktop, and Maps contributing <strong>${mapsPct}%</strong> compared to <strong>${searchPct}%</strong> on Search. Individual channels recorded <strong>${dm.toLocaleString()}</strong> Desktop Maps, <strong>${ds.toLocaleString()}</strong> Desktop Search, <strong>${mm.toLocaleString()}</strong> Mobile Maps, and <strong>${ms.toLocaleString()}</strong> Mobile Search. This split matters because mobile Maps captures immediate, location-urgent intent such as drivers seeking nearby service, while Search reflects broader comparison queries. Prioritizing fresh photos, accurate categories, and mobile-ready service details protects core demand and reveals where secondary channels can be expanded.`
+          : `Surface and device breakout figures are not yet populated for ${curYm}. Once synced, comparing mobile against desktop and Maps against Search clarifies whether listing growth comes from immediate map-pack visibility or broader web discovery.`;
+        const actionsNarrative = `Secondary engagement in ${periodText} delivered ${fmtN(clicks)} website clicks (${coloredDelta(clicks, mom?.clicks, ' MoM')}, ${coloredDelta(clicks, prev?.clicks, ' YoY')}), ${fmtN(msgs)} messages (${coloredDelta(msgs, mom?.messages, ' MoM')}, ${coloredDelta(msgs, prev?.messages, ' YoY')}), ${fmtN(bookings)} bookings (${coloredDelta(bookings, mom?.bookings, ' MoM')}, ${coloredDelta(bookings, prev?.bookings, ' YoY')}), and ${fmtN(menu)} menu clicks (${coloredDelta(menu, mom?.menuClicks, ' MoM')}, ${coloredDelta(menu, prev?.menuClicks, ' YoY')}). These metrics matter because not every prospective customer is ready to dial immediately; website visits, messages, and booking interactions show whether the listing answers pricing and availability questions, builds credibility, and captures leads across multiple conversion paths.`;
+        const insightsNarrative = `Diagnostic ratios in ${periodText} show call conversion at ${fmtPctBold(calls, imp)} of impressions, directions at ${fmtPctBold(dirs, imp)}, and website clicks at ${fmtPctBold(clicks, imp)}, backed by <strong>${curDaily.length}</strong> of <strong>${daysInMonth}</strong> daily records cached and <strong>${anomalies.length}</strong> spike or drop markers against a median of <strong>${Math.round(medianImp).toLocaleString()}</strong> daily impressions. Health checks matter because raw totals can mislead stakeholders if sync gaps exist or traffic is low-intent; pairing conversion rates with completeness and anomaly markers verifies whether movements reflect genuine demand shifts or reporting artifacts.`;
+        const kwNarrative = `This section reviews <strong>${kwRows.length}</strong> tracked search keywords for ${periodText}, pairing current-month leaders with cumulative <strong>${state.selectedYear}</strong> rankings across the reporting period. Keyword analysis matters because search queries expose the exact language, service urgency, and regional expectations customers bring to Google before selecting a provider. Monitoring rising terms alongside low-volume entries below the <strong>15</strong>-impression privacy threshold guides GBP attributes, service listings, and local campaign messaging.`;
 
         return `
           <div class="rpt-masthead">
@@ -1899,30 +1984,31 @@
             </div>
           </div>
 
+          <!-- PAGE 1: Sections 1 & 2 -->
           <div class="rpt-sec">
             <div class="rpt-sec-title">1. Executive Overview</div>
             <p class="rpt-narrative">${overviewNarrative}</p>
             <div class="rpt-grid-3">
               <div class="rpt-kpi">
                 <div class="rpt-kpi-lbl">Total Impressions</div>
-                <div class="rpt-kpi-val">${cur ? fmtN(imp) : 'No data'}</div>
+                <div class="rpt-kpi-val">${cur ? Number(imp).toLocaleString() : 'No data'}</div>
                 <div class="rpt-kpi-sub">MoM: ${coloredDelta(imp, mom?.impressions)} • YoY: ${coloredDelta(imp, prev?.impressions)}</div>
               </div>
               <div class="rpt-kpi">
                 <div class="rpt-kpi-lbl">Phone Calls</div>
-                <div class="rpt-kpi-val">${cur ? fmtN(calls) : 'No data'}</div>
+                <div class="rpt-kpi-val">${cur ? Number(calls).toLocaleString() : 'No data'}</div>
                 <div class="rpt-kpi-sub">MoM: ${coloredDelta(calls, mom?.calls)} • YoY: ${coloredDelta(calls, prev?.calls)}</div>
               </div>
               <div class="rpt-kpi">
                 <div class="rpt-kpi-lbl">Direction Requests</div>
-                <div class="rpt-kpi-val">${cur ? fmtN(dirs) : 'No data'}</div>
+                <div class="rpt-kpi-val">${cur ? Number(dirs).toLocaleString() : 'No data'}</div>
                 <div class="rpt-kpi-sub">MoM: ${coloredDelta(dirs, mom?.directions)} • YoY: ${coloredDelta(dirs, prev?.directions)}</div>
               </div>
             </div>
             <img class="rpt-chart-img" src="${ovChartImg}" alt="Daily Impressions Trend" />
           </div>
 
-          <div class="rpt-sec rpt-sec-break">
+          <div class="rpt-sec">
             <div class="rpt-sec-title">2. Impressions Breakout (Surface &amp; Device)</div>
             <p class="rpt-narrative">${breakoutNarrative}</p>
             <table class="rpt-tbl">
@@ -1936,34 +2022,38 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Desktop Maps</td><td class="num">${cur ? fmtN(dm) : 'No data'}</td><td class="num">${boSum ? Math.round((dm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopMaps) : 'N/A'}</td><td class="num">${coloredDelta(dm, prev?.desktopMaps)}</td></tr>
-                <tr><td>Desktop Search</td><td class="num">${cur ? fmtN(ds) : 'No data'}</td><td class="num">${boSum ? Math.round((ds / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopSearch) : 'N/A'}</td><td class="num">${coloredDelta(ds, prev?.desktopSearch)}</td></tr>
-                <tr><td>Mobile Maps</td><td class="num">${cur ? fmtN(mm) : 'No data'}</td><td class="num">${boSum ? Math.round((mm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileMaps) : 'N/A'}</td><td class="num">${coloredDelta(mm, prev?.mobileMaps)}</td></tr>
-                <tr><td>Mobile Search</td><td class="num">${cur ? fmtN(ms) : 'No data'}</td><td class="num">${boSum ? Math.round((ms / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileSearch) : 'N/A'}</td><td class="num">${coloredDelta(ms, prev?.mobileSearch)}</td></tr>
+                <tr><td>Desktop Maps</td><td class="num">${cur ? Number(dm).toLocaleString() : 'No data'}</td><td class="num">${boSum ? Math.round((dm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? Number(prev.desktopMaps ?? 0).toLocaleString() : 'N/A'}</td><td class="num">${coloredDelta(dm, prev?.desktopMaps)}</td></tr>
+                <tr><td>Desktop Search</td><td class="num">${cur ? Number(ds).toLocaleString() : 'No data'}</td><td class="num">${boSum ? Math.round((ds / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? Number(prev.desktopSearch ?? 0).toLocaleString() : 'N/A'}</td><td class="num">${coloredDelta(ds, prev?.desktopSearch)}</td></tr>
+                <tr><td>Mobile Maps</td><td class="num">${cur ? Number(mm).toLocaleString() : 'No data'}</td><td class="num">${boSum ? Math.round((mm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? Number(prev.mobileMaps ?? 0).toLocaleString() : 'N/A'}</td><td class="num">${coloredDelta(mm, prev?.mobileMaps)}</td></tr>
+                <tr><td>Mobile Search</td><td class="num">${cur ? Number(ms).toLocaleString() : 'No data'}</td><td class="num">${boSum ? Math.round((ms / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? Number(prev.mobileSearch ?? 0).toLocaleString() : 'N/A'}</td><td class="num">${coloredDelta(ms, prev?.mobileSearch)}</td></tr>
               </tbody>
             </table>
-            <img class="rpt-chart-img" src="${boChartImg}" alt="Daily Breakout Trend" />
+            <div class="rpt-bo-split">
+              <img class="rpt-chart-img" src="${boChartImg}" alt="Daily Breakout Trend" />
+              <img class="rpt-chart-img rpt-pie-img" src="${boPieImg}" alt="Breakout Share Pie Chart" />
+            </div>
           </div>
 
-          <div class="rpt-sec rpt-sec-break">
+          <!-- PAGE 2: Sections 3 & 4 -->
+          <div class="rpt-sec rpt-page-break">
             <div class="rpt-sec-title">3. Other Customer Actions</div>
             <p class="rpt-narrative">${actionsNarrative}</p>
             <div class="rpt-grid-4">
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Website Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(clicks) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(clicks, prev?.clicks)}</div></div>
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Messages</div><div class="rpt-kpi-val">${cur ? fmtN(msgs) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(msgs, prev?.messages)}</div></div>
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Bookings</div><div class="rpt-kpi-val">${cur ? fmtN(bookings) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(bookings, prev?.bookings)}</div></div>
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Menu Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(menu) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(menu, prev?.menuClicks)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Website Clicks</div><div class="rpt-kpi-val">${cur ? Number(clicks).toLocaleString() : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(clicks, prev?.clicks)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Messages</div><div class="rpt-kpi-val">${cur ? Number(msgs).toLocaleString() : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(msgs, prev?.messages)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Bookings</div><div class="rpt-kpi-val">${cur ? Number(bookings).toLocaleString() : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(bookings, prev?.bookings)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Menu Clicks</div><div class="rpt-kpi-val">${cur ? Number(menu).toLocaleString() : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${coloredDelta(menu, prev?.menuClicks)}</div></div>
             </div>
             <img class="rpt-chart-img" src="${actChartImg}" alt="Daily Actions Trend" />
           </div>
 
-          <div class="rpt-sec rpt-sec-break">
+          <div class="rpt-sec">
             <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
             <p class="rpt-narrative">${insightsNarrative}</p>
-            <div class="rpt-grid-4" style="margin-bottom:8px;">
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPct(calls, imp)}</div></div>
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPct(dirs, imp)}</div></div>
-              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Clicks / Impression</div><div class="rpt-kpi-val">${fmtPct(clicks, imp)}</div></div>
+            <div class="rpt-grid-4" style="margin-bottom:7px;">
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(calls, imp)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(dirs, imp)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Clicks / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(clicks, imp)}</div></div>
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Completeness</div><div class="rpt-kpi-val">${curDaily.length} / ${daysInMonth} d</div></div>
             </div>
             <div class="rpt-grid-2">
@@ -1983,10 +2073,11 @@
             </div>
           </div>
 
-          <div class="rpt-sec rpt-sec-break">
+          <!-- PAGE 3: Section 5 -->
+          <div class="rpt-sec rpt-page-break">
             <div class="rpt-sec-title">5. Search Keywords (${periodText})</div>
             <p class="rpt-narrative">${kwNarrative}</p>
-            <div class="rpt-grid-2" style="margin-bottom:8px;">
+            <div class="rpt-grid-2" style="margin-bottom:7px;">
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${state.selectedYear}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topYearHtml.replace(/<li[^>]*>/g, '<li>')}</ol></div>
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${periodText}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topMonthHtml.replace(/<li[^>]*>/g, '<li>')}</ol></div>
             </div>
