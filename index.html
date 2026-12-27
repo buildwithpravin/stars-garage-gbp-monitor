@@ -117,32 +117,148 @@
     .topic-value {
       color: var(--topic-color);
     }
-    .print-only-banner { display: none; }
+    #commercialPrintReport { display: none; }
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page { size: A4 portrait; margin: 14mm 14mm 16mm 14mm; }
       html, body {
         background: #ffffff !important;
-        color: #111827 !important;
+        color: #1f2937 !important;
+        font-family: Georgia, "Times New Roman", serif !important;
+        font-size: 10pt !important;
+        line-height: 1.45 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .no-print, #toastContainer { display: none !important; }
-      .print-only-banner {
+      header, main, footer, #toastContainer { display: none !important; }
+      #commercialPrintReport {
         display: block !important;
-        border-bottom: 2px solid #111827;
-        padding-bottom: 8px;
-        margin-bottom: 12px;
+        width: 100%;
+        color: #111827;
       }
-      main { padding: 0 !important; max-width: 100% !important; }
-      section.hidden { display: none !important; }
-      .surface-card, .surface-sub {
-        background: #ffffff !important;
-        border-color: #cbd5e1 !important;
-        break-inside: avoid;
+      .rpt-masthead {
+        border-top: 3px solid #0f172a;
+        border-bottom: 1.5px solid #0f172a;
+        padding: 10px 0 8px 0;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .rpt-title {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 16pt;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #0f172a;
+        margin: 0;
+      }
+      .rpt-subtitle {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 8.5pt;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #475569;
+        margin-top: 2px;
+      }
+      .rpt-meta {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 8pt;
+        color: #334155;
+        text-align: right;
+      }
+      .rpt-sec {
+        margin-top: 14px;
         page-break-inside: avoid;
+        break-inside: avoid;
       }
-      canvas { max-height: 220px !important; }
-      footer { border-top: 1px solid #cbd5e1 !important; margin-top: 12px !important; }
+      .rpt-sec-title {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 10pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #0f172a;
+        border-bottom: 1px solid #94a3b8;
+        padding-bottom: 3px;
+        margin-bottom: 7px;
+      }
+      .rpt-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .rpt-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .rpt-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .rpt-kpi {
+        border: 1px solid #cbd5e1;
+        padding: 7px 9px;
+        background: #f8fafc;
+      }
+      .rpt-kpi-lbl {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.5pt;
+        font-weight: 600;
+        color: #475569;
+        text-transform: uppercase;
+      }
+      .rpt-kpi-val {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 13pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin-top: 2px;
+      }
+      .rpt-kpi-sub {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        margin-top: 2px;
+      }
+      table.rpt-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 8.5pt;
+      }
+      table.rpt-tbl th {
+        background: #0f172a;
+        color: #ffffff;
+        font-weight: 600;
+        text-align: left;
+        padding: 5px 7px;
+        border: 1px solid #0f172a;
+      }
+      table.rpt-tbl th.num, table.rpt-tbl td.num { text-align: right; }
+      table.rpt-tbl td {
+        padding: 4.5px 7px;
+        border: 1px solid #cbd5e1;
+      }
+      table.rpt-tbl tbody tr:nth-child(even) { background: #f8fafc; }
+      .rpt-note {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #475569;
+        font-style: italic;
+        margin-top: 4px;
+      }
+      .rpt-footer {
+        margin-top: 18px;
+        border-top: 1px solid #94a3b8;
+        padding-top: 6px;
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
@@ -164,7 +280,6 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
           <button id="btnResetCache" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Clear Cache</button>
-          <button id="btnCopySummary" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Copy Summary</button>
           <button id="btnPrintReport" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Print Report</button>
           <button id="btnExportCsv" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Export CSV</button>
           <button id="btnThemeToggle" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Dark Mode</button>
@@ -450,6 +565,9 @@
       </div>
     </footer>
   </div>
+
+  <!-- Commercial Print Report (rendered on print) -->
+  <div id="commercialPrintReport" aria-hidden="true"></div>
 
   <script>
     (function () {
@@ -1565,47 +1683,158 @@
         };
         reader.readAsText(file);
       };
-      document.getElementById('btnPrintReport').onclick = () => {
-        render();
-        setTimeout(() => window.print(), 80);
-      };
-      document.getElementById('btnCopySummary').onclick = async () => {
+      function buildCommercialReportHtml() {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
         const momYm = prevMonthYm(state.selectedYear, state.selectedMonth);
         const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
+        const periodText = formatPeriod(state.selectedYear, state.selectedMonth);
+        const prevPeriodText = formatPeriod(state.selectedYear - 1, state.selectedMonth);
+
         const cur = getMonthSummaryOrNull(curYm);
         const mom = getMonthSummaryOrNull(momYm);
         const prev = getMonthSummaryOrNull(prevYm);
         const curDaily = getDailyForMonth(curYm);
         const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
+
         const imp = Number(cur?.impressions ?? 0);
         const calls = Number(cur?.calls ?? 0);
         const dirs = Number(cur?.directions ?? 0);
         const clicks = Number(cur?.clicks ?? 0);
-        const callRate = imp > 0 ? ((calls / imp) * 100).toFixed(2) + '%' : 'N/A';
-        const dirRate = imp > 0 ? ((dirs / imp) * 100).toFixed(2) + '%' : 'N/A';
-        const lines = [
-          `GBP Report — ${formatPeriod(state.selectedYear, state.selectedMonth)} (${curYm})`,
-          `Completeness: ${curDaily.length}/${daysInMonth} days | Last Sync: ${state.lastSync}`,
-          `Impressions: ${imp.toLocaleString()} (MoM: ${mom ? Number(mom.impressions ?? 0).toLocaleString() : 'N/A'}, YoY ${prevYm}: ${prev ? Number(prev.impressions ?? 0).toLocaleString() : 'N/A'})`,
-          `Calls: ${calls.toLocaleString()} (${callRate} of imp) | Directions: ${dirs.toLocaleString()} (${dirRate} of imp) | Clicks: ${clicks.toLocaleString()}`
-        ];
-        const text = lines.join('\n');
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          }
-          toast('Report summary copied to clipboard.');
-        } catch (_) {
-          toast('Could not copy summary.', true);
-        }
+        const msgs = Number(cur?.messages ?? 0);
+        const bookings = Number(cur?.bookings ?? 0);
+        const menu = Number(cur?.menuClicks ?? 0);
+
+        const dm = Number(cur?.desktopMaps ?? 0);
+        const ds = Number(cur?.desktopSearch ?? 0);
+        const mm = Number(cur?.mobileMaps ?? 0);
+        const ms = Number(cur?.mobileSearch ?? 0);
+        const boSum = dm + ds + mm + ms;
+
+        const fmtN = v => (v === null || v === undefined || v === '') ? 'No data' : Number(v).toLocaleString();
+        const fmtPct = (n, d) => d > 0 ? ((n / d) * 100).toFixed(2) + '%' : 'N/A';
+        const fmtDelta = (c, p) => {
+          if (!cur || !p || Number(p) === 0) return 'N/A';
+          const pct = Math.round(((Number(c) - Number(p)) / Number(p)) * 100);
+          return (pct > 0 ? '+' : '') + pct + '%';
+        };
+
+        const kwRows = Array.from(document.querySelectorAll('#kwTable tr')).map(tr => {
+          const tds = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+          return tds;
+        }).filter(tds => tds.length === 3);
+
+        const topYearHtml = document.getElementById('kwTopYearList')?.innerHTML || '';
+        const topMonthHtml = document.getElementById('kwTopMonthList')?.innerHTML || '';
+        const insMixHtml = document.getElementById('insMixSummary')?.innerHTML || '';
+        const insHealthHtml = document.getElementById('insHealthSummary')?.innerHTML || '';
+        const insAnomHtml = document.getElementById('insAnomaliesList')?.innerHTML || '';
+
+        return `
+          <div class="rpt-masthead">
+            <div>
+              <h1 class="rpt-title">Google Business Profile Performance Report</h1>
+              <div class="rpt-subtitle">Commercial Monitoring &amp; Diagnostic Summary</div>
+            </div>
+            <div class="rpt-meta">
+              <div><strong>Reporting Period:</strong> ${periodText} (${curYm})</div>
+              <div><strong>Last Sync:</strong> ${state.lastSync}</div>
+              <div><strong>Prepared:</strong> ${new Date().toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="rpt-sec">
+            <div class="rpt-sec-title">1. Executive Overview</div>
+            <div class="rpt-grid-3">
+              <div class="rpt-kpi">
+                <div class="rpt-kpi-lbl">Total Impressions</div>
+                <div class="rpt-kpi-val">${cur ? fmtN(imp) : 'No data'}</div>
+                <div class="rpt-kpi-sub">MoM: ${mom ? fmtN(mom.impressions) : 'N/A'} (${fmtDelta(imp, mom?.impressions)}) • YoY ${prevPeriodText}: ${prev ? fmtN(prev.impressions) : 'N/A'} (${fmtDelta(imp, prev?.impressions)})</div>
+              </div>
+              <div class="rpt-kpi">
+                <div class="rpt-kpi-lbl">Phone Calls</div>
+                <div class="rpt-kpi-val">${cur ? fmtN(calls) : 'No data'}</div>
+                <div class="rpt-kpi-sub">MoM: ${mom ? fmtN(mom.calls) : 'N/A'} (${fmtDelta(calls, mom?.calls)}) • YoY ${prevPeriodText}: ${prev ? fmtN(prev.calls) : 'N/A'} (${fmtDelta(calls, prev?.calls)})</div>
+              </div>
+              <div class="rpt-kpi">
+                <div class="rpt-kpi-lbl">Direction Requests</div>
+                <div class="rpt-kpi-val">${cur ? fmtN(dirs) : 'No data'}</div>
+                <div class="rpt-kpi-sub">MoM: ${mom ? fmtN(mom.directions) : 'N/A'} (${fmtDelta(dirs, mom?.directions)}) • YoY ${prevPeriodText}: ${prev ? fmtN(prev.directions) : 'N/A'} (${fmtDelta(dirs, prev?.directions)})</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rpt-sec">
+            <div class="rpt-sec-title">2. Impressions Breakout (Surface &amp; Device)</div>
+            <table class="rpt-tbl">
+              <thead>
+                <tr>
+                  <th>Channel / Device</th>
+                  <th class="num">Current (${curYm})</th>
+                  <th class="num">Share</th>
+                  <th class="num">Prior Year (${prevYm})</th>
+                  <th class="num">YoY Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Desktop Maps</td><td class="num">${cur ? fmtN(dm) : 'No data'}</td><td class="num">${boSum ? Math.round((dm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopMaps) : 'N/A'}</td><td class="num">${fmtDelta(dm, prev?.desktopMaps)}</td></tr>
+                <tr><td>Desktop Search</td><td class="num">${cur ? fmtN(ds) : 'No data'}</td><td class="num">${boSum ? Math.round((ds / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.desktopSearch) : 'N/A'}</td><td class="num">${fmtDelta(ds, prev?.desktopSearch)}</td></tr>
+                <tr><td>Mobile Maps</td><td class="num">${cur ? fmtN(mm) : 'No data'}</td><td class="num">${boSum ? Math.round((mm / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileMaps) : 'N/A'}</td><td class="num">${fmtDelta(mm, prev?.mobileMaps)}</td></tr>
+                <tr><td>Mobile Search</td><td class="num">${cur ? fmtN(ms) : 'No data'}</td><td class="num">${boSum ? Math.round((ms / boSum) * 100) + '%' : 'N/A'}</td><td class="num">${prev ? fmtN(prev.mobileSearch) : 'N/A'}</td><td class="num">${fmtDelta(ms, prev?.mobileSearch)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rpt-sec">
+            <div class="rpt-sec-title">3. Other Customer Actions</div>
+            <div class="rpt-grid-4">
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Website Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(clicks) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${fmtDelta(clicks, prev?.clicks)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Messages</div><div class="rpt-kpi-val">${cur ? fmtN(msgs) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${fmtDelta(msgs, prev?.messages)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Bookings</div><div class="rpt-kpi-val">${cur ? fmtN(bookings) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${fmtDelta(bookings, prev?.bookings)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Menu Clicks</div><div class="rpt-kpi-val">${cur ? fmtN(menu) : 'No data'}</div><div class="rpt-kpi-sub">YoY: ${fmtDelta(menu, prev?.menuClicks)}</div></div>
+            </div>
+          </div>
+
+          <div class="rpt-sec">
+            <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
+            <div class="rpt-grid-4" style="margin-bottom:8px;">
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPct(calls, imp)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPct(dirs, imp)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Clicks / Impression</div><div class="rpt-kpi-val">${fmtPct(clicks, imp)}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Completeness</div><div class="rpt-kpi-val">${curDaily.length} / ${daysInMonth} d</div></div>
+            </div>
+            <div class="rpt-grid-2">
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Mix &amp; Health</div><div class="rpt-kpi-sub">${insMixHtml}<br/>${insHealthHtml}</div></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Spike / Drop Markers</div><div class="rpt-kpi-sub">${insAnomHtml}</div></div>
+            </div>
+          </div>
+
+          <div class="rpt-sec">
+            <div class="rpt-sec-title">5. Search Keywords (${periodText})</div>
+            <div class="rpt-grid-2" style="margin-bottom:8px;">
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${state.selectedYear}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topYearHtml.replace(/<li[^>]*>/g, '<li>')}</ol></div>
+              <div class="rpt-kpi"><div class="rpt-kpi-lbl">Top 5 — ${periodText}</div><ol class="rpt-kpi-sub" style="padding-left:16px;margin:4px 0 0 0;">${topMonthHtml.replace(/<li[^>]*>/g, '<li>')}</ol></div>
+            </div>
+            <table class="rpt-tbl">
+              <thead><tr><th>Month</th><th>Keyword</th><th class="num">Impressions</th></tr></thead>
+              <tbody>
+                ${kwRows.length ? kwRows.slice(0, 30).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('') : `<tr><td colspan="3">No keyword rows available for ${curYm}.</td></tr>`}
+              </tbody>
+            </table>
+            <div class="rpt-note">Note: Values shown as "&lt;15 (low impressions)" reflect Google's privacy threshold for low-volume search terms.</div>
+          </div>
+
+          <div class="rpt-footer">
+            <span>Google Business Profile Monitor • Commercial Report</span>
+            <span>Confidential — Internal / Client Review</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('btnPrintReport').onclick = () => {
+        render();
+        const container = document.getElementById('commercialPrintReport');
+        if (container) container.innerHTML = buildCommercialReportHtml();
+        setTimeout(() => window.print(), 80);
       };
       document.getElementById('btnExportCsv').onclick = () => {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
