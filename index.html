@@ -117,6 +117,33 @@
     .topic-value {
       color: var(--topic-color);
     }
+    .print-only-banner { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, #toastContainer { display: none !important; }
+      .print-only-banner {
+        display: block !important;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      main { padding: 0 !important; max-width: 100% !important; }
+      section.hidden { display: none !important; }
+      .surface-card, .surface-sub {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      canvas { max-height: 220px !important; }
+      footer { border-top: 1px solid #cbd5e1 !important; margin-top: 12px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden">
@@ -137,8 +164,10 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
           <button id="btnResetCache" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Clear Cache</button>
-          <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Export CSV</button>
-          <button id="btnThemeToggle" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Dark Mode</button>
+          <button id="btnCopySummary" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Copy Summary</button>
+          <button id="btnPrintReport" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Print Report</button>
+          <button id="btnExportCsv" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Export CSV</button>
+          <button id="btnThemeToggle" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Dark Mode</button>
         </div>
       </div>
     </header>
@@ -146,8 +175,17 @@
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+      <div class="print-only-banner">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="text-lg font-extrabold tracking-tight">Google Business Profile — Executive Report</div>
+            <div id="printMetaLine" class="text-xs text-slate-600 mt-0.5">Period: — • Last Sync: —</div>
+          </div>
+          <div id="printGeneratedAt" class="text-xs text-slate-500">Generated —</div>
+        </div>
+      </div>
       <!-- Top Controls: Tabs + Month/Year Selector -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white border border-[#2f80ed] cursor-pointer">Overview</button>
           <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Impressions Breakout</button>
@@ -785,6 +823,10 @@
 
       function render() {
         document.getElementById('lastSync').textContent = state.lastSync;
+        const pMeta = document.getElementById('printMetaLine');
+        const pGen = document.getElementById('printGeneratedAt');
+        if (pMeta) pMeta.textContent = `Period: ${formatPeriod(state.selectedYear, state.selectedMonth)} • Tab: ${state.activeTab.toUpperCase()} • Last Sync: ${state.lastSync}`;
+        if (pGen) pGen.textContent = `Printed ${new Date().toLocaleString()}`;
         document.getElementById('logsCount').textContent = (state.logs || []).length;
 
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
@@ -1522,6 +1564,48 @@
           }
         };
         reader.readAsText(file);
+      };
+      document.getElementById('btnPrintReport').onclick = () => {
+        render();
+        setTimeout(() => window.print(), 80);
+      };
+      document.getElementById('btnCopySummary').onclick = async () => {
+        const curYm = ymKey(state.selectedYear, state.selectedMonth);
+        const momYm = prevMonthYm(state.selectedYear, state.selectedMonth);
+        const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
+        const cur = getMonthSummaryOrNull(curYm);
+        const mom = getMonthSummaryOrNull(momYm);
+        const prev = getMonthSummaryOrNull(prevYm);
+        const curDaily = getDailyForMonth(curYm);
+        const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
+        const imp = Number(cur?.impressions ?? 0);
+        const calls = Number(cur?.calls ?? 0);
+        const dirs = Number(cur?.directions ?? 0);
+        const clicks = Number(cur?.clicks ?? 0);
+        const callRate = imp > 0 ? ((calls / imp) * 100).toFixed(2) + '%' : 'N/A';
+        const dirRate = imp > 0 ? ((dirs / imp) * 100).toFixed(2) + '%' : 'N/A';
+        const lines = [
+          `GBP Report — ${formatPeriod(state.selectedYear, state.selectedMonth)} (${curYm})`,
+          `Completeness: ${curDaily.length}/${daysInMonth} days | Last Sync: ${state.lastSync}`,
+          `Impressions: ${imp.toLocaleString()} (MoM: ${mom ? Number(mom.impressions ?? 0).toLocaleString() : 'N/A'}, YoY ${prevYm}: ${prev ? Number(prev.impressions ?? 0).toLocaleString() : 'N/A'})`,
+          `Calls: ${calls.toLocaleString()} (${callRate} of imp) | Directions: ${dirs.toLocaleString()} (${dirRate} of imp) | Clicks: ${clicks.toLocaleString()}`
+        ];
+        const text = lines.join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          toast('Report summary copied to clipboard.');
+        } catch (_) {
+          toast('Could not copy summary.', true);
+        }
       };
       document.getElementById('btnExportCsv').onclick = () => {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
