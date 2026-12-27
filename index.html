@@ -298,11 +298,30 @@
       </section>
 
       <!-- TAB 4: KEYWORDS -->
-      <section id="tab-keywords" class="hidden space-y-3">
+      <section id="tab-keywords" class="hidden space-y-4">
+        <!-- Top 5 Keywords Tiles (Year & Month) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl surface-card topic-card topic-impressions p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold topic-pill">Top 5 Keywords — <span id="kwYearLabel">—</span></span>
+              <span class="text-[11px] text-[var(--text-muted)]">Highest searched of the year</span>
+            </div>
+            <ol id="kwTopYearList" class="space-y-1.5 text-xs tabular-nums"></ol>
+          </div>
+          <div class="rounded-xl surface-card topic-card topic-calls p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold topic-pill">Top 5 Keywords — <span id="kwMonthTileLabel">—</span></span>
+              <span class="text-[11px] text-[var(--text-muted)]">Highest searched of the month</span>
+            </div>
+            <ol id="kwTopMonthList" class="space-y-1.5 text-xs tabular-nums"></ol>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold text-[var(--text-primary)]">
             Keywords for <span id="kwPeriodLabel" class="inline-flex items-center px-2 py-0.5 rounded-md topic-impressions topic-pill font-bold">—</span> <span class="text-[var(--text-muted)] font-normal">(Descending by Impressions)</span>
           </h3>
+          <span class="text-[11px] text-[var(--text-muted)] italic">Note: "15" indicates &lt;15 impressions (reported by Google as low impressions).</span>
         </div>
         <div class="rounded-xl surface-card p-4 overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse tabular-nums">
@@ -1130,6 +1149,67 @@
           })
           .sort((a, b) => b.impressions - a.impressions);
 
+        function fmtKwImp(val) {
+          const n = Number(val ?? 0);
+          if (n === 15) {
+            return `&lt;15 <span class="text-[10px] text-[var(--text-muted)] font-normal">(low impressions)</span>`;
+          }
+          return n.toLocaleString();
+        }
+
+        // Top 5 Keywords of the Month
+        document.getElementById('kwMonthTileLabel').textContent = periodText;
+        const top5Month = exactKw.slice(0, 5);
+        document.getElementById('kwTopMonthList').innerHTML = top5Month.length
+          ? top5Month.map((k, idx) => `
+              <li class="flex items-center justify-between gap-2 py-1 border-b border-[var(--border-subtle)] last:border-b-0">
+                <span class="truncate"><span class="inline-block w-4 font-bold text-[var(--text-muted)]">${idx + 1}.</span> ${k.keyword}</span>
+                <span class="font-semibold text-[var(--text-primary)] shrink-0">${fmtKwImp(k.impressions)}</span>
+              </li>
+            `).join('')
+          : `<li class="text-[var(--text-secondary)] italic py-2">${NO_DATA} for ${periodText}</li>`;
+
+        // Top 5 Keywords of the Year (aggregated across all cached months in selectedYear)
+        const selYrStr = String(state.selectedYear);
+        document.getElementById('kwYearLabel').textContent = selYrStr;
+        const yearPool = [];
+        if (state.keywordsCache && typeof state.keywordsCache === 'object') {
+          Object.keys(state.keywordsCache).forEach(ym => {
+            if (String(ym).startsWith(selYrStr + '-') && Array.isArray(state.keywordsCache[ym])) {
+              state.keywordsCache[ym].forEach(k => yearPool.push({ raw: k, fallbackYm: ym }));
+            }
+          });
+        }
+        if (Array.isArray(state.keywords)) {
+          state.keywords.forEach(k => yearPool.push({ raw: k, fallbackYm: '' }));
+        }
+        const seenYear = new Set();
+        const yearAgg = {};
+        yearPool.forEach(({ raw: k, fallbackYm }) => {
+          const m = normalizeKwMonth(k.month || k.Month || k[0] || '') || fallbackYm;
+          if (!m || !m.startsWith(selYrStr + '-')) return;
+          const kw = String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim();
+          const imp = Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0);
+          if (!kw) return;
+          const dedupKey = m + '|' + kw + '|' + imp;
+          if (seenYear.has(dedupKey)) return;
+          seenYear.add(dedupKey);
+          if (!yearAgg[kw]) yearAgg[kw] = { keyword: kw, total: 0, allLow: true };
+          yearAgg[kw].total += imp;
+          if (imp !== 15) yearAgg[kw].allLow = false;
+        });
+        const top5Year = Object.values(yearAgg)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
+        document.getElementById('kwTopYearList').innerHTML = top5Year.length
+          ? top5Year.map((k, idx) => `
+              <li class="flex items-center justify-between gap-2 py-1 border-b border-[var(--border-subtle)] last:border-b-0">
+                <span class="truncate"><span class="inline-block w-4 font-bold text-[var(--text-muted)]">${idx + 1}.</span> ${k.keyword}</span>
+                <span class="font-semibold text-[var(--text-primary)] shrink-0">${k.allLow && k.total === 15 ? fmtKwImp(15) : k.total.toLocaleString()}</span>
+              </li>
+            `).join('')
+          : `<li class="text-[var(--text-secondary)] italic py-2">${NO_DATA} for ${selYrStr}</li>`;
+
         document.getElementById('kwPeriodLabel').textContent = periodText;
 
         document.getElementById('kwTable').innerHTML = exactKw.length
@@ -1137,7 +1217,7 @@
               <tr>
                 <td class="py-2 px-3">${curYm}</td>
                 <td class="py-2 px-3">${k.keyword}</td>
-                <td class="py-2 px-3 text-right">${k.impressions.toLocaleString()}</td>
+                <td class="py-2 px-3 text-right">${fmtKwImp(k.impressions)}</td>
               </tr>
             `).join('')
           : `<tr><td colspan="3" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
