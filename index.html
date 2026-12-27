@@ -119,7 +119,7 @@
     }
     #commercialPrintReport { display: none; }
     @media print {
-      @page { size: A4 portrait; margin: 12mm 12mm 14mm 12mm; }
+      @page { size: A4 portrait; margin: 18mm 12mm 18mm 12mm; }
       html, body {
         background: #ffffff !important;
         color: #1f2937 !important;
@@ -159,28 +159,61 @@
         padding: 4px;
         margin-top: 12px;
       }
+      .rpt-running-header {
+        position: fixed;
+        top: -12mm;
+        left: 0;
+        right: 0;
+        height: 9mm;
+        border-bottom: 1px solid #cbd5e1;
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.2pt;
+        color: #475569;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+        z-index: 20;
+      }
+      .rpt-running-footer {
+        position: fixed;
+        bottom: -12mm;
+        left: 0;
+        right: 0;
+        height: 9mm;
+        border-top: 1px solid #cbd5e1;
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 7.2pt;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+        z-index: 20;
+      }
       .rpt-chart-grid-3 {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        margin-top: 12px;
+        gap: 12px;
+        margin-top: 14px;
       }
       .rpt-chart-col {
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
       }
       .rpt-chart-col-lbl {
         font-family: "Inter", Arial, sans-serif;
-        font-size: 7.2pt;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #0f172a;
-        margin-bottom: 4px;
+        font-size: 7.8pt;
+        font-weight: 600;
+        text-transform: none;
+        color: #334155;
+        text-align: center;
+        margin-top: 5px;
       }
       .rpt-chart-col .rpt-chart-img {
         margin-top: 0;
-        max-height: 82px;
+        max-height: 80px;
         padding: 2px;
       }
       ul.rpt-bullets {
@@ -238,7 +271,7 @@
         border-top: 3px solid #0f172a;
         border-bottom: 1.5px solid #0f172a;
         padding: 10px 0 9px 0;
-        margin-bottom: 18px;
+        margin-bottom: 28px;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
@@ -266,13 +299,13 @@
         text-align: right;
       }
       .rpt-sec {
-        margin-top: 22px;
+        margin-top: 30px;
         page-break-inside: avoid;
         break-inside: avoid;
         break-after: auto;
       }
       .rpt-sec-first {
-        margin-top: 14px;
+        margin-top: 22px;
       }
       .rpt-page-break {
         page-break-before: always;
@@ -2052,14 +2085,22 @@
 
         const insightsBulletsHtml = `
           <ul class="rpt-bullets">
-            <li><strong>Call conversions (Calls / Impressions):</strong> ${fmtRatePct(callRateCur)} in ${periodText} vs ${mom ? fmtRatePct(callRateMom) : 'N/A'} last MoM (${fmtRateDelta(callRateCur, callRateMom, 'MoM')}) and ${prev ? fmtRatePct(callRateYoy) : 'N/A'} last YoY (${fmtRateDelta(callRateCur, callRateYoy, 'YoY')}).</li>
-            <li><strong>Directions conversions (Directions / Impressions):</strong> ${fmtRatePct(dirRateCur)} in ${periodText} vs ${mom ? fmtRatePct(dirRateMom) : 'N/A'} last MoM (${fmtRateDelta(dirRateCur, dirRateMom, 'MoM')}) and ${prev ? fmtRatePct(dirRateYoy) : 'N/A'} last YoY (${fmtRateDelta(dirRateCur, dirRateYoy, 'YoY')}).</li>
-            <li><strong>Website clicks per impression (Clicks / Impressions):</strong> ${fmtRatePct(clkRateCur)} in ${periodText} vs ${mom ? fmtRatePct(clkRateMom) : 'N/A'} last MoM (${fmtRateDelta(clkRateCur, clkRateMom, 'MoM')}) and ${prev ? fmtRatePct(clkRateYoy) : 'N/A'} last YoY (${fmtRateDelta(clkRateCur, clkRateYoy, 'YoY')}).</li>
+            <li><strong>Call conversions:</strong> ${fmtRatePct(callRateCur)} in ${periodText} vs ${mom ? fmtRatePct(callRateMom) : 'N/A'} last MoM (${fmtRateDelta(callRateCur, callRateMom, 'MoM')}) and ${prev ? fmtRatePct(callRateYoy) : 'N/A'} last YoY (${fmtRateDelta(callRateCur, callRateYoy, 'YoY')}).</li>
+            <li><strong>Directions conversions:</strong> ${fmtRatePct(dirRateCur)} in ${periodText} vs ${mom ? fmtRatePct(dirRateMom) : 'N/A'} last MoM (${fmtRateDelta(dirRateCur, dirRateMom, 'MoM')}) and ${prev ? fmtRatePct(dirRateYoy) : 'N/A'} last YoY (${fmtRateDelta(dirRateCur, dirRateYoy, 'YoY')}).</li>
+            <li><strong>Website clicks per impression:</strong> ${fmtRatePct(clkRateCur)} in ${periodText} vs ${mom ? fmtRatePct(clkRateMom) : 'N/A'} last MoM (${fmtRateDelta(clkRateCur, clkRateMom, 'MoM')}) and ${prev ? fmtRatePct(clkRateYoy) : 'N/A'} last YoY (${fmtRateDelta(clkRateCur, clkRateYoy, 'YoY')}).</li>
           </ul>
         `;
         const kwNarrative = `This section reviews <strong>${kwRows.length}</strong> tracked search keywords for ${periodText}, pairing current-month leaders with cumulative <strong>${state.selectedYear}</strong> rankings across the reporting period. Keyword analysis matters because search queries expose the exact language, service urgency, and regional expectations customers bring to Google before selecting a provider. Monitoring rising terms alongside low-volume entries below the <strong>15</strong>-impression privacy threshold guides GBP attributes, service listings, and local campaign messaging.`;
 
         return `
+          <div class="rpt-running-header">
+            <span>Google Business Profile Performance Report</span>
+            <span>${periodText} (${curYm})</span>
+          </div>
+          <div class="rpt-running-footer">
+            <span>Google Business Profile Monitor • Commercial Report</span>
+            <span>Last Sync: ${state.lastSync}</span>
+          </div>
           <div class="rpt-masthead">
             <div>
               <h1 class="rpt-title">Google Business Profile Performance Report</h1>
@@ -2093,18 +2134,18 @@
                 <div class="rpt-kpi-sub">MoM: ${coloredDelta(dirs, mom?.directions)} • YoY: ${coloredDelta(dirs, prev?.directions)}</div>
               </div>
             </div>
-                        <div class="rpt-chart-grid-3">
+            <div class="rpt-chart-grid-3">
               <div class="rpt-chart-col">
-                <div class="rpt-chart-col-lbl">Impressions Daily</div>
                 <img class="rpt-chart-img" src="${ovImpChartImg}" alt="Daily Impressions Trend" />
+                <div class="rpt-chart-col-lbl">Impressions daily</div>
               </div>
               <div class="rpt-chart-col">
-                <div class="rpt-chart-col-lbl">Calls Daily</div>
                 <img class="rpt-chart-img" src="${ovCallsChartImg}" alt="Daily Calls Trend" />
+                <div class="rpt-chart-col-lbl">Calls daily</div>
               </div>
               <div class="rpt-chart-col">
-                <div class="rpt-chart-col-lbl">Directions Daily</div>
                 <img class="rpt-chart-img" src="${ovDirsChartImg}" alt="Daily Directions Trend" />
+                <div class="rpt-chart-col-lbl">Directions daily</div>
               </div>
             </div>
           </div>
