@@ -153,6 +153,7 @@
           <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Impressions Breakout</button>
           <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
           <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
+          <button data-tab="insights" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
           <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
 
@@ -333,6 +334,68 @@
         </div>
       </section>
 
+      <!-- TAB 5: INSIGHTS -->
+      <section id="tab-insights" class="hidden space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--text-primary)]">Diagnostic &amp; Data Health Insights</h2>
+            <p class="text-[11px] text-[var(--text-muted)]">Client-side ratios, mix shifts, completeness checks, spike/drop markers, keyword lifecycle &amp; snapshot diffing</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold seg-btn cursor-pointer">Export JSON Backup</button>
+            <label class="px-3 py-1.5 rounded-lg text-xs font-semibold seg-btn cursor-pointer">
+              Restore / Diff JSON
+              <input id="inpDiffJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Conversion Ratios & Completeness -->
+        <div id="insConversionKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Mix Shifts & Data Health -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl surface-card p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">Surface &amp; Device Mix Shifts</h3>
+            <div id="insMixSummary" class="space-y-2.5 text-xs tabular-nums"></div>
+          </div>
+          <div class="rounded-xl surface-card p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">Data Completeness &amp; Sync Health</h3>
+            <div id="insHealthSummary" class="space-y-2 text-xs tabular-nums"></div>
+          </div>
+        </div>
+
+        <!-- Day-of-Week & Spike/Drop Markers -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl surface-card p-4 space-y-3">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">Day-of-Week Averages (Impressions)</h3>
+            <div class="relative h-56 w-full"><canvas id="insDowChart"></canvas></div>
+          </div>
+          <div class="rounded-xl surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Spike &amp; Drop Markers</h3>
+              <span class="text-[11px] text-[var(--text-muted)]">&gt;2× or &lt;0.5× median</span>
+            </div>
+            <div id="insAnomaliesList" class="space-y-1.5 text-xs tabular-nums max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Keyword Lifecycle & Thresholded Share -->
+        <div class="rounded-xl surface-card p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-[var(--text-primary)]">Keyword Lifecycle vs Prior Month</h3>
+            <span id="insKwLowShare" class="text-xs font-semibold px-2.5 py-0.5 rounded-full surface-sub text-[var(--text-secondary)] tabular-nums">—</span>
+          </div>
+          <div id="insKwLifecycle" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs tabular-nums"></div>
+        </div>
+
+        <!-- Snapshot Diff Result -->
+        <div id="insDiffPanel" class="hidden rounded-xl surface-card p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">Snapshot Diff vs Uploaded JSON</h3>
+          <div id="insDiffContent" class="text-xs tabular-nums space-y-1"></div>
+        </div>
+      </section>
+
       <!-- TAB 5: LOGS -->
       <section id="tab-logs" class="hidden space-y-2.5"><div id="logsList" class="space-y-2.5"></div></section>
     </main>
@@ -473,6 +536,8 @@
       let yoyImpBarChart = null;
       let yoyCallsBarChart = null;
       let yoyDirsBarChart = null;
+      let insDowChart = null;
+      let lastSnapshotDiff = null;
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -584,7 +649,7 @@
               ? 'bg-[#2f80ed] text-white border border-[#2f80ed]'
               : 'bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]');
         });
-        ['overview', 'breakout', 'other', 'keywords', 'logs'].forEach(t => {
+        ['overview', 'breakout', 'other', 'keywords', 'insights', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
         save();
@@ -1222,6 +1287,179 @@
             `).join('')
           : `<tr><td colspan="3" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
+        // TAB: INSIGHTS (Client-side diagnostics)
+        const impTotal = Number(cur?.impressions ?? 0);
+        const callsTotal = Number(cur?.calls ?? 0);
+        const dirsTotal = Number(cur?.directions ?? 0);
+        const clicksTotal = Number(cur?.clicks ?? 0);
+        const momImp = Number(momRow?.impressions ?? 0);
+        const momCalls = Number(momRow?.calls ?? 0);
+        const momDirs = Number(momRow?.directions ?? 0);
+        const momClicks = Number(momRow?.clicks ?? 0);
+
+        const ratioCard = (label, num, den, prevNum, prevDen, topic) => {
+          const rate = den > 0 ? (num / den) * 100 : null;
+          const prevRate = prevDen > 0 ? (prevNum / prevDen) * 100 : null;
+          const delta = (rate !== null && prevRate !== null && prevRate > 0)
+            ? Math.round(((rate - prevRate) / prevRate) * 100) : null;
+          const deltaBadge = delta === null
+            ? `<span class="text-[var(--text-muted)]">${NO_DATA}</span>`
+            : `<span class="${delta >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-bold">${delta > 0 ? '+' : ''}${delta}% MoM</span>`;
+          return `
+            <div class="rounded-xl surface-card topic-card ${topic} p-3.5 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold topic-pill px-2 py-0.5 rounded">${label}</span>
+                <span class="text-[11px] tabular-nums">${deltaBadge}</span>
+              </div>
+              <div class="text-2xl font-extrabold topic-value">${rate === null ? NO_DATA : rate.toFixed(2) + '%'}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">${num.toLocaleString()} / ${den.toLocaleString()}</div>
+            </div>
+          `;
+        };
+
+        document.getElementById('insConversionKpis').innerHTML = [
+          ratioCard('Calls / Imp', callsTotal, impTotal, momCalls, momImp, 'topic-calls'),
+          ratioCard('Directions / Imp', dirsTotal, impTotal, momDirs, momImp, 'topic-directions'),
+          ratioCard('Clicks / Imp', clicksTotal, impTotal, momClicks, momImp, 'topic-clicks'),
+          (() => {
+            const presentDays = curDaily.length;
+            const pctDays = daysInMonth > 0 ? Math.round((presentDays / daysInMonth) * 100) : 0;
+            return `
+              <div class="rounded-xl surface-card topic-card topic-impressions p-3.5 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-bold topic-pill px-2 py-0.5 rounded">Completeness</span>
+                  <span class="text-[11px] font-semibold text-[var(--text-muted)]">${pctDays}%</span>
+                </div>
+                <div class="text-2xl font-extrabold topic-value">${presentDays} / ${daysInMonth}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">Daily rows cached for ${curYm}</div>
+              </div>
+            `;
+          })()
+        ].join('');
+
+        const dm = Number(cur?.desktopMaps ?? 0);
+        const ds = Number(cur?.desktopSearch ?? 0);
+        const mm = Number(cur?.mobileMaps ?? 0);
+        const ms = Number(cur?.mobileSearch ?? 0);
+        const boSum = dm + ds + mm + ms;
+        const mobilePct = boSum > 0 ? Math.round(((mm + ms) / boSum) * 100) : 0;
+        const mapsPct = boSum > 0 ? Math.round(((dm + mm) / boSum) * 100) : 0;
+        document.getElementById('insMixSummary').innerHTML = boSum > 0 ? `
+          <div class="flex justify-between"><span>Mobile vs Desktop</span><strong>${mobilePct}% Mobile / ${100 - mobilePct}% Desktop</strong></div>
+          <div class="flex justify-between"><span>Maps vs Search</span><strong>${mapsPct}% Maps / ${100 - mapsPct}% Search</strong></div>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[var(--text-secondary)]">
+            <div class="surface-sub rounded p-2">Desktop Maps: <strong>${Math.round((dm / boSum) * 100)}%</strong></div>
+            <div class="surface-sub rounded p-2">Desktop Search: <strong>${Math.round((ds / boSum) * 100)}%</strong></div>
+            <div class="surface-sub rounded p-2">Mobile Maps: <strong>${Math.round((mm / boSum) * 100)}%</strong></div>
+            <div class="surface-sub rounded p-2">Mobile Search: <strong>${Math.round((ms / boSum) * 100)}%</strong></div>
+          </div>
+        ` : `<div class="text-[var(--text-muted)] italic">${NO_DATA} for ${curYm}</div>`;
+
+        const cachedMonthsCount = Object.keys(state.dailyCache || {}).filter(k => (state.dailyCache[k] || []).length > 0).length;
+        const breakoutZeros = cur && boSum === 0 && impTotal > 0;
+        document.getElementById('insHealthSummary').innerHTML = `
+          <div class="flex justify-between"><span>Last Sync</span><strong>${state.lastSync}</strong></div>
+          <div class="flex justify-between"><span>Cached Daily Months</span><strong>${cachedMonthsCount}</strong></div>
+          <div class="flex justify-between"><span>Breakout Schema Check</span><strong class="${breakoutZeros ? 'text-amber-500' : 'text-emerald-500'}">${breakoutZeros ? 'All-zero breakout warning' : 'OK'}</strong></div>
+          <div class="flex justify-between"><span>Selected Month Summary</span><strong class="${cur ? 'text-emerald-500' : 'text-amber-500'}">${cur ? 'Present' : 'Missing'}</strong></div>
+        `;
+
+        const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dowBuckets = Array.from({ length: 7 }, () => ({ sum: 0, count: 0 }));
+        curDaily.forEach(r => {
+          const dt = new Date(r.date + 'T00:00:00');
+          if (!isNaN(dt)) {
+            const d = dt.getDay();
+            dowBuckets[d].sum += Number(r.impressions ?? 0);
+            dowBuckets[d].count += 1;
+          }
+        });
+        const dowAvgs = dowBuckets.map(b => b.count ? Math.round(b.sum / b.count) : 0);
+        if (insDowChart) insDowChart.destroy();
+        insDowChart = new Chart(document.getElementById('insDowChart').getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: dowNames,
+            datasets: [{
+              label: 'Avg Impressions',
+              data: dowAvgs,
+              backgroundColor: '#2f80ed',
+              borderRadius: 6,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: chartPalette().tick, font: { size: 11 } } },
+              y: { beginAtZero: true, grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 10 } } }
+            }
+          }
+        });
+
+        const sortedImps = curDaily.map(r => Number(r.impressions ?? 0)).sort((a, b) => a - b);
+        const medianImp = sortedImps.length
+          ? (sortedImps.length % 2 ? sortedImps[Math.floor(sortedImps.length / 2)] : (sortedImps[sortedImps.length / 2 - 1] + sortedImps[sortedImps.length / 2]) / 2)
+          : 0;
+        const anomalies = curDaily.filter(r => {
+          const v = Number(r.impressions ?? 0);
+          return medianImp > 0 && (v > medianImp * 2 || v < medianImp * 0.5);
+        });
+        document.getElementById('insAnomaliesList').innerHTML = anomalies.length ? anomalies.map(r => {
+          const v = Number(r.impressions ?? 0);
+          const isSpike = v > medianImp * 2;
+          return `<div class="flex items-center justify-between surface-sub rounded px-3 py-1.5">
+            <span>${r.date}</span>
+            <span class="${isSpike ? 'text-emerald-500 font-bold' : 'text-rose-500 font-bold'}">${isSpike ? '▲ Spike' : '▼ Drop'} (${v.toLocaleString()} vs med ${Math.round(medianImp).toLocaleString()})</span>
+          </div>`;
+        }).join('') : `<div class="text-[var(--text-muted)] italic">No &gt;2× spikes or &lt;0.5× drops vs median (${Math.round(medianImp).toLocaleString()}).</div>`;
+
+        const lowCount = exactKw.filter(k => Number(k.impressions) === 15).length;
+        const lowPct = exactKw.length ? Math.round((lowCount / exactKw.length) * 100) : 0;
+        document.getElementById('insKwLowShare').textContent = exactKw.length
+          ? `Thresholded (<15): ${lowCount}/${exactKw.length} (${lowPct}%)`
+          : 'Thresholded (<15): —';
+
+        const prevKwPool = (state.keywordsCache && Array.isArray(state.keywordsCache[momYm])) ? state.keywordsCache[momYm] : [];
+        const prevKwMap = new Map();
+        prevKwPool.forEach(k => {
+          const kw = String(k.keyword || k.Keyword || k.searchKeyword || k[1] || '').trim();
+          const imp = Number(k.impressions ?? k.Impressions ?? k.value ?? k[2] ?? 0);
+          if (kw) prevKwMap.set(kw, imp);
+        });
+        const curKwMap = new Map();
+        exactKw.forEach(k => curKwMap.set(k.keyword, k.impressions));
+
+        const newKws = exactKw.filter(k => !prevKwMap.has(k.keyword)).slice(0, 8);
+        const droppedKws = Array.from(prevKwMap.keys()).filter(kw => !curKwMap.has(kw)).slice(0, 8);
+        const risingKws = exactKw
+          .filter(k => prevKwMap.has(k.keyword) && k.impressions > prevKwMap.get(k.keyword))
+          .sort((a, b) => (b.impressions - prevKwMap.get(b.keyword)) - (a.impressions - prevKwMap.get(a.keyword)))
+          .slice(0, 8);
+
+        const renderKwChipList = (title, items, badgeCls) => `
+          <div class="surface-sub rounded-lg p-3 space-y-1.5">
+            <div class="font-bold ${badgeCls}">${title} (${items.length})</div>
+            ${items.length ? items.map(x => `<div class="flex justify-between gap-2 border-b border-[var(--border-subtle)] last:border-b-0 py-0.5"><span class="truncate">${x.label}</span><span class="font-semibold shrink-0">${x.val}</span></div>`).join('') : `<div class="text-[var(--text-muted)] italic">None / No prior month cache</div>`}
+          </div>
+        `;
+        document.getElementById('insKwLifecycle').innerHTML =
+          renderKwChipList('New Keywords', newKws.map(k => ({ label: k.keyword, val: k.impressions === 15 ? '<15' : k.impressions.toLocaleString() })), 'text-emerald-500') +
+          renderKwChipList('Rising Keywords', risingKws.map(k => ({ label: k.keyword, val: '+' + (k.impressions - prevKwMap.get(k.keyword)).toLocaleString() })), 'text-sky-500') +
+          renderKwChipList('Dropped Keywords', droppedKws.map(kw => ({ label: kw, val: 'was ' + (prevKwMap.get(kw) === 15 ? '<15' : prevKwMap.get(kw).toLocaleString()) })), 'text-rose-500');
+
+        const diffPanel = document.getElementById('insDiffPanel');
+        if (lastSnapshotDiff) {
+          diffPanel.classList.remove('hidden');
+          document.getElementById('insDiffContent').innerHTML = lastSnapshotDiff.map(row =>
+            `<div class="flex justify-between surface-sub rounded px-3 py-1.5"><span>${row.month} • ${row.metric}</span><span>${row.oldVal} → <strong>${row.newVal}</strong></span></div>`
+          ).join('');
+        } else {
+          diffPanel.classList.add('hidden');
+        }
+
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => `
           <div class="rounded-2xl surface-card p-4">
             <div class="text-xs font-mono text-[var(--text-secondary)]">${l.Timestamp || l.timestamp || ''} • ${l['Event Type'] || l.type || 'LOG'}</div>
@@ -1241,6 +1479,49 @@
         localStorage.removeItem(STORAGE_KEY);
         state.months = []; state.daily = []; state.dailyCache = {}; state.keywords = []; state.keywordsCache = {}; state.logs = [];
         render(); toast('Cache cleared.');
+      };
+      document.getElementById('btnExportJson').onclick = () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          selectedMonth: state.selectedMonth,
+          selectedYear: state.selectedYear,
+          months: state.months,
+          dailyCache: state.dailyCache,
+          keywordsCache: state.keywordsCache
+        };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        a.download = 'gbp-backup-' + ymKey(state.selectedYear, state.selectedMonth) + '.json';
+        a.click();
+        toast('JSON backup exported.');
+      };
+      document.getElementById('inpDiffJson').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const other = JSON.parse(String(reader.result || '{}'));
+            const otherMonths = Array.isArray(other.months) ? other.months : [];
+            const otherMap = new Map(otherMonths.map(m => [m.month, m]));
+            const diffs = [];
+            (state.months || []).forEach(m => {
+              const prev = otherMap.get(m.month);
+              if (!prev) return;
+              ['impressions', 'calls', 'directions'].forEach(k => {
+                const nv = Number(m[k] ?? 0);
+                const ov = Number(prev[k] ?? 0);
+                if (nv !== ov) diffs.push({ month: m.month, metric: k, oldVal: ov.toLocaleString(), newVal: nv.toLocaleString() });
+              });
+            });
+            lastSnapshotDiff = diffs.length ? diffs : [{ month: 'All', metric: 'Summary', oldVal: 'Match', newVal: 'No differences' }];
+            render();
+            toast('Snapshot diff computed.');
+          } catch (_) {
+            toast('Invalid JSON snapshot.', true);
+          }
+        };
+        reader.readAsText(file);
       };
       document.getElementById('btnExportCsv').onclick = () => {
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
