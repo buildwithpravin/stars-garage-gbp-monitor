@@ -127,7 +127,7 @@
           <div class="w-9 h-9 rounded bg-[var(--bg-panel-alt)] border border-[var(--border-hairline)] text-[var(--text-primary)] flex items-center justify-center text-[11px] font-semibold tracking-wider shrink-0">GBP</div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-            <p class="text-xs text-[var(--text-muted)] dark:text-[var(--text-secondary)] truncate">Daily Performance • YoY &amp; 2-Year Comparison • Breakout</p>
+            <p class="text-xs text-[var(--text-muted)] dark:text-[var(--text-secondary)] truncate">Daily Performance • YoY Comparison • Breakout</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -145,11 +145,11 @@
       <!-- Top Controls: Tabs + Month/Year Selector -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 cursor-pointer">Overview</button>
-          <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Impressions Breakout</button>
-          <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Other Actions</button>
-          <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Keywords</button>
-          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
+          <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white border border-[#2f80ed] cursor-pointer">Overview</button>
+          <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Impressions Breakout</button>
+          <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
+          <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
+          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
@@ -180,16 +180,38 @@
         <!-- Main KPI Tiles (Impressions, Calls, Directions) -->
         <div id="overviewKpis" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-        <!-- 2-Year Comparison Banner Tile -->
+        <!-- Same-Month YoY Bar Charts (3 charts, 2 bars each: Impressions, Calls, Directions) -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] dark:text-[#60a5fa]">2-Year Same-Month Comparison (<span id="twoYrLabel" class="text-[var(--text-primary)]">—</span>)</h3>
-            <span class="text-[11px] text-[var(--text-muted)]">Current vs Last Year vs Year Before</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8] dark:text-[#60a5fa]">Same-Month YoY Comparison (<span id="yoyCompareLabel" class="text-[var(--text-primary)]">—</span>)</h3>
+            <span class="text-[11px] text-[var(--text-muted)]">Selected Year vs Prior Year</span>
           </div>
-          <div id="twoYearGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-lg surface-sub topic-card topic-impressions p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Impressions</span>
+                <span id="yoyImpDelta" class="text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums">—</span>
+              </div>
+              <div class="relative h-44 w-full"><canvas id="yoyImpBarChart"></canvas></div>
+            </div>
+            <div class="rounded-lg surface-sub topic-card topic-calls p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Calls</span>
+                <span id="yoyCallsDelta" class="text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums">—</span>
+              </div>
+              <div class="relative h-44 w-full"><canvas id="yoyCallsBarChart"></canvas></div>
+            </div>
+            <div class="rounded-lg surface-sub topic-card topic-directions p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Directions</span>
+                <span id="yoyDirsDelta" class="text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums">—</span>
+              </div>
+              <div class="relative h-44 w-full"><canvas id="yoyDirsBarChart"></canvas></div>
+            </div>
+          </div>
         </div>
 
-        <!-- Daily Chart: Current Period (Bar) vs Previous Year (Line) -->
+        <!-- Daily Chart: Current Period vs Previous Year -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h3 class="text-sm font-bold text-[#0f766e] dark:text-[#2dd4bf]">Daily Trend</h3>
@@ -218,7 +240,7 @@
           </table>
         </div>
 
-        <!-- Overlapping 12-Month Year-Wise Chart (2024, 2025, 2026 + any available years) -->
+        <!-- Overlapping Year-Wise Chart (19-month rolling coverage) -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
@@ -308,11 +330,23 @@
       <!-- TAB 5: LOGS -->
       <section id="tab-logs" class="hidden space-y-2.5"><div id="logsList" class="space-y-2.5"></div></section>
     </main>
+
+    <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-panel)] mt-8">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+        <div>
+          <span class="font-semibold text-[var(--text-primary)]">Stars Garage GBP Monitor</span> • 19-month rolling reporting window
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Daily Sync: <strong class="text-[var(--text-primary)]">01:00 AM</strong> (append &amp; deduplicate)</span>
+          <span>Monthly Catch-Up: <strong class="text-[var(--text-primary)]">8th of each month, 01:00 AM</strong></span>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v12_yoy_mom_dark';
+      const STORAGE_KEY = 'gbp_monitor_sg_v13_yoy_bars';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -338,6 +372,9 @@
       let yearOverlapChart = null;
       let breakoutChart = null;
       let otherChart = null;
+      let yoyImpBarChart = null;
+      let yoyCallsBarChart = null;
+      let yoyDirsBarChart = null;
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -423,17 +460,18 @@
             const opt = document.createElement('option');
             opt.value = i + 1;
             opt.textContent = name;
-            opt.className = 'bg-navy-900 text-[var(--text-primary)]';
+            opt.className = 'bg-[var(--bg-panel)] text-[var(--text-primary)]';
             selM.appendChild(opt);
           });
         }
         selM.value = String(state.selectedMonth);
 
-        const yearsSet = new Set([2024, 2025, 2026, state.selectedYear]);
+        const yearsSet = new Set([2025, 2026]);
         (state.months || []).forEach(m => {
           const y = Number((m.month || '').slice(0, 4));
-          if (y) yearsSet.add(y);
+          if (y >= 2025) yearsSet.add(y);
         });
+        if (state.selectedYear >= 2025) yearsSet.add(state.selectedYear);
         const years = Array.from(yearsSet).sort((a, b) => b - a);
         selY.innerHTML = years.map(y => `<option value="${y}" class="bg-[var(--bg-panel)] text-[var(--text-primary)]">${y}</option>`).join('');
         selY.value = String(state.selectedYear);
@@ -444,7 +482,9 @@
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
           b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ' +
-            (on ? 'bg-[#2f80ed] text-white border border-[#2f80ed]' : 'bg-[#171a20] text-[var(--text-secondary)] border border-[#272c36] hover:text-[var(--text-primary)]');
+            (on
+              ? 'bg-[#2f80ed] text-white border border-[#2f80ed]'
+              : 'bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]');
         });
         ['overview', 'breakout', 'other', 'keywords', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -536,12 +576,39 @@
 
           save();
           applyTheme();
-      populateSelectors();
+          populateSelectors();
           render();
           toast('Synced ' + formatPeriod(state.selectedYear, state.selectedMonth));
         } catch (e) {
           toast(e.message || 'Sync error', true);
         }
+      }
+
+      function renderTwoBarMetricChart(existingChart, canvasId, curVal, prevVal, curLabel, prevLabel, activeColor) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        if (existingChart) existingChart.destroy();
+        const pal = chartPalette();
+        return new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [prevLabel, curLabel],
+            datasets: [{
+              data: [prevVal ?? 0, curVal ?? 0],
+              backgroundColor: ['#7c8798', activeColor],
+              borderRadius: 6,
+              maxBarThickness: 54
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: pal.tick, font: { size: 11, weight: '600' } } },
+              y: { beginAtZero: true, grid: { color: pal.grid }, ticks: { color: pal.tick, font: { size: 10 } } }
+            }
+          }
+        });
       }
 
       function render() {
@@ -550,19 +617,15 @@
 
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
         const prevYm = ymKey(state.selectedYear - 1, state.selectedMonth);
-        const prev2Ym = ymKey(state.selectedYear - 2, state.selectedMonth);
 
         const periodText = formatPeriod(state.selectedYear, state.selectedMonth);
+        const prevPeriodText = formatPeriod(state.selectedYear - 1, state.selectedMonth);
         document.getElementById('activePeriodLabel').textContent = periodText;
         document.getElementById('kwPeriodLabel').textContent = periodText;
-        document.getElementById('twoYrLabel').textContent =
-          periodText + ' vs ' +
-          formatPeriod(state.selectedYear - 1, state.selectedMonth) + ' vs ' +
-          formatPeriod(state.selectedYear - 2, state.selectedMonth);
+        document.getElementById('yoyCompareLabel').textContent = periodText + ' vs ' + prevPeriodText;
 
         const cur = getMonthSummaryOrNull(curYm);
         const prev = getMonthSummaryOrNull(prevYm);
-        const prev2 = getMonthSummaryOrNull(prev2Ym);
 
         const curDaily = getDailyForMonth(curYm);
         const prevDaily = getDailyForMonth(prevYm);
@@ -603,25 +666,33 @@
           `;
         }).join('');
 
-        document.getElementById('twoYearGrid').innerHTML = mainMetrics.map(m => {
-          const c = cur ? Number(cur[m.key] ?? 0) : null;
-          const p1 = prev ? Number(prev[m.key] ?? 0) : null;
-          const p2 = prev2 ? Number(prev2[m.key] ?? 0) : null;
-          const d2 = pctDelta(c, p2);
-          return `
-            <div class="rounded-lg surface-sub topic-card ${m.topic} p-3 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">${m.label}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${d2.cls}">${d2.text === NO_DATA ? NO_DATA : d2.text + ' vs ' + (state.selectedYear - 2)}</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-center text-xs tabular-nums pt-1">
-                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear}</div><div class="text-base sm:text-lg font-extrabold topic-value">${fmtVal(c)}</div></div>
-                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear - 1}</div><div class="text-sm sm:text-base font-bold text-[var(--text-secondary)]">${fmtVal(p1)}</div></div>
-                <div><div class="text-[10px] text-[var(--text-muted)]">${state.selectedYear - 2}</div><div class="text-sm sm:text-base font-semibold text-[var(--text-muted)]">${fmtVal(p2)}</div></div>
-              </div>
-            </div>
-          `;
-        }).join('');
+        // 3 Same-Month YoY Bar Charts (2 bars each)
+        const cImp = cur ? Number(cur.impressions ?? 0) : null;
+        const pImp = prev ? Number(prev.impressions ?? 0) : null;
+        const cCalls = cur ? Number(cur.calls ?? 0) : null;
+        const pCalls = prev ? Number(prev.calls ?? 0) : null;
+        const cDirs = cur ? Number(cur.directions ?? 0) : null;
+        const pDirs = prev ? Number(prev.directions ?? 0) : null;
+
+        const dImp = pctDelta(cImp, pImp);
+        const dCalls = pctDelta(cCalls, pCalls);
+        const dDirs = pctDelta(cDirs, pDirs);
+
+        const impBadge = document.getElementById('yoyImpDelta');
+        impBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums ' + dImp.cls;
+        impBadge.textContent = dImp.text;
+
+        const callsBadge = document.getElementById('yoyCallsDelta');
+        callsBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums ' + dCalls.cls;
+        callsBadge.textContent = dCalls.text;
+
+        const dirsBadge = document.getElementById('yoyDirsDelta');
+        dirsBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums ' + dDirs.cls;
+        dirsBadge.textContent = dDirs.text;
+
+        yoyImpBarChart = renderTwoBarMetricChart(yoyImpBarChart, 'yoyImpBarChart', cImp, pImp, String(state.selectedYear), String(state.selectedYear - 1), '#2f80ed');
+        yoyCallsBarChart = renderTwoBarMetricChart(yoyCallsBarChart, 'yoyCallsBarChart', cCalls, pCalls, String(state.selectedYear), String(state.selectedYear - 1), '#14b8a6');
+        yoyDirsBarChart = renderTwoBarMetricChart(yoyDirsBarChart, 'yoyDirsBarChart', cDirs, pDirs, String(state.selectedYear), String(state.selectedYear - 1), '#d97706');
 
         document.querySelectorAll('.ov-metric-btn').forEach(b => {
           const on = b.dataset.metric === state.overviewMetric;
@@ -651,7 +722,7 @@
             labels: labels.map(l => 'Day ' + l),
             datasets: [
               {
-                label: formatPeriod(state.selectedYear, state.selectedMonth),
+                label: periodText,
                 data: labels.map(l => curByDay[l] ? Number(curByDay[l][mk] ?? 0) : null),
                 borderColor: colorMap[mk],
                 backgroundColor: ovGrad,
@@ -664,7 +735,7 @@
                 spanGaps: false
               },
               {
-                label: formatPeriod(state.selectedYear - 1, state.selectedMonth),
+                label: prevPeriodText,
                 data: labels.map(l => prevByDay[l] ? Number(prevByDay[l][mk] ?? 0) : null),
                 borderColor: '#94a3b8',
                 backgroundColor: 'transparent',
@@ -720,23 +791,21 @@
           ? 'Year-Wise Overlap (12M)'
           : 'Year-Wise Overlap (6M)';
         document.getElementById('yoySubtitle').textContent = winMode === '12m'
-          ? 'Jan–Dec comparison across available years'
+          ? 'Jan–Dec comparison across available years (2025–2026)'
           : `6-month window ending ${MONTH_NAMES[state.selectedMonth - 1]} across available years`;
 
-        const availYearsSet = new Set([2024, 2025, 2026]);
+        const availYearsSet = new Set([2025, 2026]);
         (state.months || []).forEach(m => {
           const y = Number((m.month || '').slice(0, 4));
-          if (y) availYearsSet.add(y);
+          if (y >= 2025) availYearsSet.add(y);
         });
         const availYears = Array.from(availYearsSet).sort((a, b) => a - b);
         const yearColorMap = {
-          2023: '#8b5cf6',
-          2024: '#14b8a6',
           2025: '#f59e0b',
           2026: '#2563eb',
           2027: '#ec4899'
         };
-        const fallbackPalette = ['#6366f1', '#10b981', '#f97316', '#06b6d4', '#e11d48'];
+        const fallbackPalette = ['#14b8a6', '#8b5cf6', '#f97316'];
         const ymk = state.yearOverlapMetric;
 
         const yearDatasets = availYears.map((yr, idx) => {
@@ -914,7 +983,6 @@
           return s.slice(0, 7);
         }
 
-        // Combine cached month slice + full keywords list, then STRICTLY filter to curYm
         const pool = [];
         if (state.keywordsCache && Array.isArray(state.keywordsCache[curYm])) {
           pool.push(...state.keywordsCache[curYm]);
