@@ -429,8 +429,17 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
           <button id="btnResetCache" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Clear Cache</button>
-          <button id="btnPrintReport" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Print Report</button>
-          <button id="btnExportCsv" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Export CSV</button>
+          <div class="no-print relative">
+            <button id="btnReportMenu" type="button" aria-expanded="false" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5">
+              <span>Report</span>
+              <span class="text-[10px]">▾</span>
+            </button>
+            <div id="reportMenuDropdown" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl surface-card shadow-xl py-1 z-40 text-xs sm:text-sm">
+              <button id="btnPrintReport" type="button" class="w-full text-left px-3.5 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-panel-alt)] cursor-pointer">Print report</button>
+              <button id="btnDownloadPdf" type="button" class="w-full text-left px-3.5 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-panel-alt)] cursor-pointer">Download PDF</button>
+              <button id="btnExportCsv" type="button" class="w-full text-left px-3.5 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-panel-alt)] cursor-pointer">Export CSV</button>
+            </div>
+          </div>
           <button id="btnThemeToggle" type="button" class="no-print px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Dark Mode</button>
         </div>
       </div>
@@ -443,11 +452,11 @@
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white border border-[#2f80ed] cursor-pointer">Overview</button>
+          <button data-tab="insights" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
           <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Impressions Breakout</button>
           <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
           <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
-          <button data-tab="insights" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
-          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
+          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
@@ -940,10 +949,15 @@
         state.activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
-          b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ' +
+          const isLogs = b.dataset.tab === 'logs';
+          b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ' +
             (on
-              ? 'bg-[#2f80ed] text-white border border-[#2f80ed]'
-              : 'bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]');
+              ? (isLogs
+                  ? 'font-semibold bg-slate-600 text-slate-100 border border-slate-500'
+                  : 'font-semibold bg-[#2f80ed] text-white border border-[#2f80ed]')
+              : (isLogs
+                  ? 'font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-secondary)]'
+                  : 'font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]'));
         });
         ['overview', 'breakout', 'other', 'keywords', 'insights', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -2259,13 +2273,49 @@
         `;
       }
 
-      document.getElementById('btnPrintReport').onclick = () => {
+      const reportBtn = document.getElementById('btnReportMenu');
+      const reportMenu = document.getElementById('reportMenuDropdown');
+      function closeReportMenu() {
+        if (reportMenu) reportMenu.classList.add('hidden');
+        if (reportBtn) reportBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (reportBtn && reportMenu) {
+        reportBtn.onclick = (e) => {
+          e.stopPropagation();
+          const isHidden = reportMenu.classList.contains('hidden');
+          reportMenu.classList.toggle('hidden', !isHidden);
+          reportBtn.setAttribute('aria-expanded', String(isHidden));
+        };
+        document.addEventListener('click', (e) => {
+          if (!reportMenu.contains(e.target) && e.target !== reportBtn && !reportBtn.contains(e.target)) {
+            closeReportMenu();
+          }
+        });
+      }
+      function prepareReportHtml() {
         render();
         const container = document.getElementById('commercialPrintReport');
         if (container) container.innerHTML = buildCommercialReportHtml();
+      }
+      document.getElementById('btnPrintReport').onclick = () => {
+        closeReportMenu();
+        prepareReportHtml();
         setTimeout(() => window.print(), 80);
       };
+      document.getElementById('btnDownloadPdf').onclick = () => {
+        closeReportMenu();
+        prepareReportHtml();
+        const curYm = ymKey(state.selectedYear, state.selectedMonth);
+        const prevTitle = document.title;
+        document.title = 'gbp-report-' + curYm;
+        toast('Select "Save as PDF" in the print dialog to download.');
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => { document.title = prevTitle; }, 400);
+        }, 80);
+      };
       document.getElementById('btnExportCsv').onclick = () => {
+        closeReportMenu();
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
         const rows = getDailyForMonth(curYm);
         const header = 'date,impressions,desktopMaps,desktopSearch,mobileMaps,mobileSearch,calls,clicks,directions,messages,bookings,menuClicks';
