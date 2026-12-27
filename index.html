@@ -165,35 +165,34 @@
         gap: 10px;
         margin-top: 12px;
       }
-      .rpt-chart-box {
+      .rpt-chart-col {
         border: 1px solid #cbd5e1;
-        background: #ffffff;
-        padding: 5px;
+        background: #f8fafc;
+        padding: 6px;
       }
-      .rpt-chart-box-lbl {
+      .rpt-chart-col-lbl {
         font-family: "Inter", Arial, sans-serif;
         font-size: 7.2pt;
         font-weight: 700;
         text-transform: uppercase;
-        color: #334155;
-        margin-bottom: 3px;
+        color: #0f172a;
+        margin-bottom: 4px;
       }
-      .rpt-chart-box img {
-        width: 100%;
+      .rpt-chart-col .rpt-chart-img {
+        margin-top: 0;
         max-height: 82px;
-        object-fit: contain;
-        display: block;
+        padding: 2px;
       }
       ul.rpt-bullets {
-        margin: 6px 0 10px 18px;
-        padding: 0;
+        margin: 0 0 12px 0;
+        padding-left: 18px;
         font-family: Georgia, "Times New Roman", serif;
         font-size: 8pt;
-        color: #1e293b;
+        color: #334155;
         line-height: 1.45;
       }
       ul.rpt-bullets li {
-        margin-bottom: 3px;
+        margin-bottom: 4px;
       }
       .rpt-bo-split {
         display: grid;
@@ -1948,17 +1947,17 @@
           return `<span class="${cls}">${txt}</span>`;
         }
 
-        const impChartImg = renderCrispLineSnapshot(
+        const ovImpChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.impressions ?? null), color: '#1d4ed8' }],
           82
         );
-        const callsChartImg = renderCrispLineSnapshot(
+        const ovCallsChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.calls ?? null), color: '#0f766e' }],
           82
         );
-        const dirsChartImg = renderCrispLineSnapshot(
+        const ovDirsChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.directions ?? null), color: '#b45309' }],
           82
@@ -2021,7 +2020,43 @@
           ? `Surface and device breakout impressions totaled ${fmtN(boSum)}, with mobile generating <strong>${mobilePct}%</strong> versus <strong>${desktopPct}%</strong> on desktop, and Maps contributing <strong>${mapsPct}%</strong> compared to <strong>${searchPct}%</strong> on Search. Individual channels recorded <strong>${dm.toLocaleString()}</strong> Desktop Maps, <strong>${ds.toLocaleString()}</strong> Desktop Search, <strong>${mm.toLocaleString()}</strong> Mobile Maps, and <strong>${ms.toLocaleString()}</strong> Mobile Search. This split matters because mobile Maps captures immediate, location-urgent intent such as drivers seeking nearby service, while Search reflects broader comparison queries. Prioritizing fresh photos, accurate categories, and mobile-ready service details protects core demand and reveals where secondary channels can be expanded.`
           : `Surface and device breakout figures are not yet populated for ${curYm}. Once synced, comparing mobile against desktop and Maps against Search clarifies whether listing growth comes from immediate map-pack visibility or broader web discovery.`;
         const actionsNarrative = `Secondary engagement in ${periodText} delivered ${fmtN(clicks)} website clicks (${coloredDelta(clicks, mom?.clicks, ' MoM')}, ${coloredDelta(clicks, prev?.clicks, ' YoY')}), ${fmtN(msgs)} messages (${coloredDelta(msgs, mom?.messages, ' MoM')}, ${coloredDelta(msgs, prev?.messages, ' YoY')}), ${fmtN(bookings)} bookings (${coloredDelta(bookings, mom?.bookings, ' MoM')}, ${coloredDelta(bookings, prev?.bookings, ' YoY')}), and ${fmtN(menu)} menu clicks (${coloredDelta(menu, mom?.menuClicks, ' MoM')}, ${coloredDelta(menu, prev?.menuClicks, ' YoY')}). These metrics matter because not every prospective customer is ready to dial immediately; website visits, messages, and booking interactions show whether the listing answers pricing and availability questions, builds credibility, and captures leads across multiple conversion paths.`;
-        const insightsNarrative = `Diagnostic ratios in ${periodText} show call conversion at ${fmtPctBold(calls, imp)} of impressions, directions at ${fmtPctBold(dirs, imp)}, and website clicks at ${fmtPctBold(clicks, imp)}, backed by <strong>${curDaily.length}</strong> of <strong>${daysInMonth}</strong> daily records cached and <strong>${anomalies.length}</strong> spike or drop markers against a median of <strong>${Math.round(medianImp).toLocaleString()}</strong> daily impressions. Health checks matter because raw totals can mislead stakeholders if sync gaps exist or traffic is low-intent; pairing conversion rates with completeness and anomaly markers verifies whether movements reflect genuine demand shifts or reporting artifacts.`;
+        const momImp = Number(mom?.impressions ?? 0);
+        const momCalls = Number(mom?.calls ?? 0);
+        const momDirs = Number(mom?.directions ?? 0);
+        const momClicks = Number(mom?.clicks ?? 0);
+
+        const prevImp = Number(prev?.impressions ?? 0);
+        const prevCalls = Number(prev?.calls ?? 0);
+        const prevDirs = Number(prev?.directions ?? 0);
+        const prevClicks = Number(prev?.clicks ?? 0);
+
+        function rateInfo(n, d) {
+          return (d > 0) ? (n / d) * 100 : null;
+        }
+        function fmtRatePct(r) {
+          return r === null ? 'N/A' : r.toFixed(2) + '%';
+        }
+        function fmtRateDelta(curR, refR, label) {
+          if (curR === null || refR === null || refR === 0) return `<span class="pct-flat">N/A ${label}</span>`;
+          const pct = Math.round(((curR - refR) / refR) * 100);
+          const cls = pct > 0 ? 'pct-pos' : (pct < 0 ? 'pct-neg' : 'pct-flat');
+          const sign = pct > 0 ? '+' : '';
+          return `<span class="${cls}">${sign}${pct}% ${label}</span>`;
+        }
+
+        const callRateCur = rateInfo(calls, imp), callRateMom = rateInfo(momCalls, momImp), callRateYoy = rateInfo(prevCalls, prevImp);
+        const dirRateCur = rateInfo(dirs, imp), dirRateMom = rateInfo(momDirs, momImp), dirRateYoy = rateInfo(prevDirs, prevImp);
+        const clkRateCur = rateInfo(clicks, imp), clkRateMom = rateInfo(momClicks, momImp), clkRateYoy = rateInfo(prevClicks, prevImp);
+
+        const insightsNarrative = `Diagnostic ratios in ${periodText} show call conversion at ${fmtPctBold(calls, imp)} of impressions (prior month ${mom ? fmtRatePct(callRateMom) : 'N/A'}, prior year ${prev ? fmtRatePct(callRateYoy) : 'N/A'}), directions at ${fmtPctBold(dirs, imp)} (MoM ${mom ? fmtRatePct(dirRateMom) : 'N/A'}, YoY ${prev ? fmtRatePct(dirRateYoy) : 'N/A'}), and website clicks at ${fmtPctBold(clicks, imp)} (MoM ${mom ? fmtRatePct(clkRateMom) : 'N/A'}, YoY ${prev ? fmtRatePct(clkRateYoy) : 'N/A'}), backed by <strong>${curDaily.length}</strong> of <strong>${daysInMonth}</strong> daily records cached and <strong>${anomalies.length}</strong> spike or drop markers against a median of <strong>${Math.round(medianImp).toLocaleString()}</strong> daily impressions. Health checks matter because raw totals can mislead stakeholders if sync gaps exist or traffic is low-intent; pairing conversion rates with completeness and anomaly markers verifies whether movements reflect genuine demand shifts or reporting artifacts.`;
+
+        const insightsBulletsHtml = `
+          <ul class="rpt-bullets">
+            <li><strong>Call conversions (Calls / Impressions):</strong> ${fmtRatePct(callRateCur)} in ${periodText} vs ${mom ? fmtRatePct(callRateMom) : 'N/A'} last MoM (${fmtRateDelta(callRateCur, callRateMom, 'MoM')}) and ${prev ? fmtRatePct(callRateYoy) : 'N/A'} last YoY (${fmtRateDelta(callRateCur, callRateYoy, 'YoY')}).</li>
+            <li><strong>Directions conversions (Directions / Impressions):</strong> ${fmtRatePct(dirRateCur)} in ${periodText} vs ${mom ? fmtRatePct(dirRateMom) : 'N/A'} last MoM (${fmtRateDelta(dirRateCur, dirRateMom, 'MoM')}) and ${prev ? fmtRatePct(dirRateYoy) : 'N/A'} last YoY (${fmtRateDelta(dirRateCur, dirRateYoy, 'YoY')}).</li>
+            <li><strong>Website clicks per impression (Clicks / Impressions):</strong> ${fmtRatePct(clkRateCur)} in ${periodText} vs ${mom ? fmtRatePct(clkRateMom) : 'N/A'} last MoM (${fmtRateDelta(clkRateCur, clkRateMom, 'MoM')}) and ${prev ? fmtRatePct(clkRateYoy) : 'N/A'} last YoY (${fmtRateDelta(clkRateCur, clkRateYoy, 'YoY')}).</li>
+          </ul>
+        `;
         const kwNarrative = `This section reviews <strong>${kwRows.length}</strong> tracked search keywords for ${periodText}, pairing current-month leaders with cumulative <strong>${state.selectedYear}</strong> rankings across the reporting period. Keyword analysis matters because search queries expose the exact language, service urgency, and regional expectations customers bring to Google before selecting a provider. Monitoring rising terms alongside low-volume entries below the <strong>15</strong>-impression privacy threshold guides GBP attributes, service listings, and local campaign messaging.`;
 
         return `
@@ -2059,17 +2094,17 @@
               </div>
             </div>
                         <div class="rpt-chart-grid-3">
-              <div class="rpt-chart-box">
-                <div class="rpt-chart-box-lbl">Impressions Daily</div>
-                <img src="${impChartImg}" alt="Daily Impressions Trend" />
+              <div class="rpt-chart-col">
+                <div class="rpt-chart-col-lbl">Impressions Daily</div>
+                <img class="rpt-chart-img" src="${ovImpChartImg}" alt="Daily Impressions Trend" />
               </div>
-              <div class="rpt-chart-box">
-                <div class="rpt-chart-box-lbl">Calls Daily</div>
-                <img src="${callsChartImg}" alt="Daily Calls Trend" />
+              <div class="rpt-chart-col">
+                <div class="rpt-chart-col-lbl">Calls Daily</div>
+                <img class="rpt-chart-img" src="${ovCallsChartImg}" alt="Daily Calls Trend" />
               </div>
-              <div class="rpt-chart-box">
-                <div class="rpt-chart-box-lbl">Directions Daily</div>
-                <img src="${dirsChartImg}" alt="Daily Directions Trend" />
+              <div class="rpt-chart-col">
+                <div class="rpt-chart-col-lbl">Directions Daily</div>
+                <img class="rpt-chart-img" src="${ovDirsChartImg}" alt="Daily Directions Trend" />
               </div>
             </div>
           </div>
@@ -2113,53 +2148,10 @@
             <img class="rpt-chart-img" src="${actChartImg}" alt="Daily Actions Trend" />
           </div>
 
-        const momImp = Number(mom?.impressions ?? 0);
-        const momCalls = Number(mom?.calls ?? 0);
-        const momDirs = Number(mom?.directions ?? 0);
-        const momClicks = Number(mom?.clicks ?? 0);
-
-        const prevImp = Number(prev?.impressions ?? 0);
-        const prevCalls = Number(prev?.calls ?? 0);
-        const prevDirs = Number(prev?.directions ?? 0);
-        const prevClicks = Number(prev?.clicks ?? 0);
-
-        function fmtRatio(n, d) {
-          return (d > 0) ? ((n / d) * 100).toFixed(2) + '%' : 'N/A';
-        }
-        function fmtRatioChange(curN, curD, refN, refD, label) {
-          if (!cur || refD <= 0 || curD <= 0) return `<span class="pct-flat">N/A ${label}</span>`;
-          const curR = (curN / curD) * 100;
-          const refR = (refN / refD) * 100;
-          if (refR === 0) return `<span class="pct-flat">N/A ${label}</span>`;
-          const pct = Math.round(((curR - refR) / refR) * 100);
-          const cls = pct > 0 ? 'pct-pos' : (pct < 0 ? 'pct-neg' : 'pct-flat');
-          return `<span class="${cls}">${pct > 0 ? '+' : ''}${pct}% ${label}</span>`;
-        }
-
-        const callConvCur = fmtRatio(calls, imp);
-        const callConvMom = mom ? fmtRatio(momCalls, momImp) : 'N/A';
-        const callConvYoy = prev ? fmtRatio(prevCalls, prevImp) : 'N/A';
-
-        const dirConvCur = fmtRatio(dirs, imp);
-        const dirConvMom = mom ? fmtRatio(momDirs, momImp) : 'N/A';
-        const dirConvYoy = prev ? fmtRatio(prevDirs, prevImp) : 'N/A';
-
-        const clickConvCur = fmtRatio(clicks, imp);
-        const clickConvMom = mom ? fmtRatio(momClicks, momImp) : 'N/A';
-        const clickConvYoy = prev ? fmtRatio(prevClicks, prevImp) : 'N/A';
-
-        const sec4BulletsHtml = `
-          <ul class="rpt-bullets">
-            <li><strong>Call conversions</strong> were <strong>${callConvCur}</strong> in ${periodText}, compared to <strong>${callConvMom}</strong> last MoM (${fmtRatioChange(calls, imp, momCalls, momImp, 'MoM')}) and <strong>${callConvYoy}</strong> YoY (${fmtRatioChange(calls, imp, prevCalls, prevImp, 'YoY')}).</li>
-            <li><strong>Directions conversions</strong> were <strong>${dirConvCur}</strong> in ${periodText}, compared to <strong>${dirConvMom}</strong> last MoM (${fmtRatioChange(dirs, imp, momDirs, momImp, 'MoM')}) and <strong>${dirConvYoy}</strong> YoY (${fmtRatioChange(dirs, imp, prevDirs, prevImp, 'YoY')}).</li>
-            <li><strong>Clicks per impression</strong> were <strong>${clickConvCur}</strong> in ${periodText}, compared to <strong>${clickConvMom}</strong> last MoM (${fmtRatioChange(clicks, imp, momClicks, momImp, 'MoM')}) and <strong>${clickConvYoy}</strong> YoY (${fmtRatioChange(clicks, imp, prevClicks, prevImp, 'YoY')}).</li>
-          </ul>
-        `;
-
           <div class="rpt-sec">
             <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
             <p class="rpt-narrative">${insightsNarrative}</p>
-            ${sec4BulletsHtml}
+            ${insightsBulletsHtml}
             <div class="rpt-grid-4" style="margin-bottom:7px;">
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Calls / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(calls, imp)}</div></div>
               <div class="rpt-kpi"><div class="rpt-kpi-lbl">Directions / Impression</div><div class="rpt-kpi-val">${fmtPctPlain(dirs, imp)}</div></div>
