@@ -145,18 +145,18 @@
       .pct-flat { color: #64748b !important; font-weight: 600; }
       .rpt-narrative {
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 9.2pt;
+        font-size: 9pt;
         color: #334155;
         margin: 0 0 8px 0;
-        line-height: 1.45;
+        line-height: 1.48;
       }
       .rpt-chart-img {
         width: 100%;
-        max-height: 155px;
+        max-height: 132px;
         object-fit: contain;
         border: 1px solid #cbd5e1;
         background: #ffffff;
-        padding: 4px;
+        padding: 3px;
         margin-top: 6px;
       }
       .rpt-chip-grid {
@@ -219,9 +219,14 @@
         text-align: right;
       }
       .rpt-sec {
-        margin-top: 14px;
+        margin-top: 12px;
         page-break-inside: avoid;
         break-inside: avoid;
+        break-after: auto;
+      }
+      .rpt-sec-break {
+        page-break-before: always;
+        break-before: always;
       }
       .rpt-sec-title {
         font-family: "Inter", Arial, sans-serif;
@@ -1868,13 +1873,18 @@
           return `<div class="rpt-anom-item"><span>${r.date}</span><span class="${isSpike ? 'pct-pos' : 'pct-neg'}">${isSpike ? 'Spike' : 'Drop'} (${v.toLocaleString()} vs ${Math.round(medianImp).toLocaleString()})</span></div>`;
         }).join('') : `<div class="rpt-anom-item"><span>Baseline</span><span class="pct-flat">No extreme spikes or drops</span></div>`;
 
-        const overviewNarrative = `In ${periodText}, total impressions reached ${fmtN(imp)} compared to ${mom ? fmtN(mom.impressions) : 'no prior-month data'} in ${momYm} (${coloredDelta(imp, mom?.impressions, ' MoM')}) and ${prev ? fmtN(prev.impressions) : 'no prior-year data'} in ${prevPeriodText} (${coloredDelta(imp, prev?.impressions, ' YoY')}). Phone calls totaled ${fmtN(calls)} (${coloredDelta(calls, mom?.calls, ' MoM')}) and direction requests totaled ${fmtN(dirs)} (${coloredDelta(dirs, mom?.directions, ' MoM')}).`;
+        const mobilePct = boSum > 0 ? Math.round(((mm + ms) / boSum) * 100) : 0;
+        const desktopPct = boSum > 0 ? 100 - mobilePct : 0;
+        const mapsPct = boSum > 0 ? Math.round(((dm + mm) / boSum) * 100) : 0;
+        const searchPct = boSum > 0 ? 100 - mapsPct : 0;
+
+        const overviewNarrative = `In ${periodText}, total impressions reached ${fmtN(imp)} compared to ${mom ? fmtN(mom.impressions) : 'no prior-month data'} in ${momYm} (${coloredDelta(imp, mom?.impressions, ' MoM')}) and ${prev ? fmtN(prev.impressions) : 'no prior-year data'} in ${prevPeriodText} (${coloredDelta(imp, prev?.impressions, ' YoY')}). Phone calls totaled ${fmtN(calls)} (${coloredDelta(calls, mom?.calls, ' MoM')}) while direction requests reached ${fmtN(dirs)} (${coloredDelta(dirs, mom?.directions, ' MoM')}). Together, these three headline indicators measure top-of-funnel visibility and high-intent customer demand: rising impressions show broader local discovery, whereas calls and directions indicate how reliably searchers are turning into phone inquiries and physical visits.`;
         const breakoutNarrative = boSum > 0
-          ? `Mobile surfaces accounted for ${Math.round(((mm + ms) / boSum) * 100)}% of tracked breakout impressions while desktop accounted for ${Math.round(((dm + ds) / boSum) * 100)}%. Maps contributed ${Math.round(((dm + mm) / boSum) * 100)}% compared to ${Math.round(((ds + ms) / boSum) * 100)}% from Search.`
-          : `Surface and device breakout totals are not yet populated for ${curYm}.`;
-        const actionsNarrative = `Secondary engagement in ${periodText} generated ${fmtN(clicks)} website clicks, ${fmtN(msgs)} messages, ${fmtN(bookings)} bookings, and ${fmtN(menu)} menu clicks.`;
-        const insightsNarrative = `Call conversion sits at ${fmtPct(calls, imp)} of impressions, directions at ${fmtPct(dirs, imp)}, and website clicks at ${fmtPct(clicks, imp)}, with ${curDaily.length} of ${daysInMonth} daily records cached.`;
-        const kwNarrative = `Showing ${kwRows.length} tracked search keywords for ${periodText}; top terms are summarized alongside cumulative ${state.selectedYear} leaders below.`;
+          ? `Mobile surfaces generated ${mobilePct}% of tracked breakout impressions versus ${desktopPct}% on desktop, while Maps accounted for ${mapsPct}% compared to ${searchPct}% on Search. Understanding this split matters because mobile Maps traffic reflects immediate on-the-go intent (drivers and nearby customers), whereas Search visibility captures broader research queries. Rebalancing photos, categories, and service descriptions toward the dominant surface protects core demand and uncovers under-indexed channels.`
+          : `Surface and device breakout totals are not yet populated for ${curYm}. Once synced, comparing mobile versus desktop and Maps versus Search clarifies whether visibility gains come from local map packs or broader web discovery.`;
+        const actionsNarrative = `Secondary engagement in ${periodText} produced ${fmtN(clicks)} website clicks, ${fmtN(msgs)} messages, ${fmtN(bookings)} bookings, and ${fmtN(menu)} menu clicks. These actions matter because not every customer prefers calling immediately; strong website clicks and booking/menu interactions show that your profile answers questions, builds trust, and captures leads across multiple conversion paths.`;
+        const insightsNarrative = `Call conversion sits at ${fmtPct(calls, imp)} of impressions, directions at ${fmtPct(dirs, imp)}, and website clicks at ${fmtPct(clicks, imp)}, with ${curDaily.length} of ${daysInMonth} daily records cached. These ratios and health checks matter because raw volume can be misleading if tracking is incomplete or traffic is low-intent; monitoring conversion rates alongside completeness and spike/drop markers confirms whether shifts reflect genuine demand or data gaps.`;
+        const kwNarrative = `This section summarizes ${kwRows.length} tracked search keywords for ${periodText}, pairing monthly leaders with cumulative ${state.selectedYear} rankings. Keyword patterns matter because they reveal the exact phrasing and service needs customers use before choosing a business, helping guide GBP attributes, posts, and future service offerings.`;
 
         return `
           <div class="rpt-masthead">
@@ -1912,7 +1922,7 @@
             <img class="rpt-chart-img" src="${ovChartImg}" alt="Daily Impressions Trend" />
           </div>
 
-          <div class="rpt-sec">
+          <div class="rpt-sec rpt-sec-break">
             <div class="rpt-sec-title">2. Impressions Breakout (Surface &amp; Device)</div>
             <p class="rpt-narrative">${breakoutNarrative}</p>
             <table class="rpt-tbl">
@@ -1935,7 +1945,7 @@
             <img class="rpt-chart-img" src="${boChartImg}" alt="Daily Breakout Trend" />
           </div>
 
-          <div class="rpt-sec">
+          <div class="rpt-sec rpt-sec-break">
             <div class="rpt-sec-title">3. Other Customer Actions</div>
             <p class="rpt-narrative">${actionsNarrative}</p>
             <div class="rpt-grid-4">
@@ -1947,7 +1957,7 @@
             <img class="rpt-chart-img" src="${actChartImg}" alt="Daily Actions Trend" />
           </div>
 
-          <div class="rpt-sec">
+          <div class="rpt-sec rpt-sec-break">
             <div class="rpt-sec-title">4. Diagnostic Insights &amp; Data Health</div>
             <p class="rpt-narrative">${insightsNarrative}</p>
             <div class="rpt-grid-4" style="margin-bottom:8px;">
@@ -1973,7 +1983,7 @@
             </div>
           </div>
 
-          <div class="rpt-sec">
+          <div class="rpt-sec rpt-sec-break">
             <div class="rpt-sec-title">5. Search Keywords (${periodText})</div>
             <p class="rpt-narrative">${kwNarrative}</p>
             <div class="rpt-grid-2" style="margin-bottom:8px;">
@@ -1983,7 +1993,7 @@
             <table class="rpt-tbl">
               <thead><tr><th>Month</th><th>Keyword</th><th class="num">Impressions</th></tr></thead>
               <tbody>
-                ${kwRows.length ? kwRows.slice(0, 30).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('') : `<tr><td colspan="3">No keyword rows available for ${curYm}.</td></tr>`}
+                ${kwRows.length ? kwRows.slice(0, 22).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('') : `<tr><td colspan="3">No keyword rows available for ${curYm}.</td></tr>`}
               </tbody>
             </table>
             <div class="rpt-note">Note: Values shown as "&lt;15 (low impressions)" reflect Google's privacy threshold for low-volume search terms.</div>
