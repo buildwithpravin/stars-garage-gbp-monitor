@@ -152,19 +152,26 @@
       }
       .rpt-chart-img {
         width: 100%;
-        max-height: 98px;
+        max-height: 112px;
         object-fit: contain;
-        border: 1px solid #cbd5e1;
+        border: none;
         background: #ffffff;
-        padding: 4px;
+        padding: 0;
         margin-top: 12px;
       }
+      table.rpt-shell {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.rpt-shell > thead > tr > th,
+      table.rpt-shell > tfoot > tr > td {
+        padding: 0;
+        border: 0;
+        background: #ffffff;
+        font-weight: 400;
+        text-align: left;
+      }
       .rpt-running-header {
-        position: fixed;
-        top: -12mm;
-        left: 0;
-        right: 0;
-        height: 9mm;
         border-bottom: 1px solid #cbd5e1;
         font-family: "Inter", Arial, sans-serif;
         font-size: 7.2pt;
@@ -172,15 +179,10 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #ffffff;
-        z-index: 20;
+        padding: 0 0 5px 0;
+        margin-bottom: 10px;
       }
       .rpt-running-footer {
-        position: fixed;
-        bottom: -12mm;
-        left: 0;
-        right: 0;
-        height: 9mm;
         border-top: 1px solid #cbd5e1;
         font-family: "Inter", Arial, sans-serif;
         font-size: 7.2pt;
@@ -188,8 +190,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #ffffff;
-        z-index: 20;
+        padding: 6px 0 0 0;
+        margin-top: 12px;
       }
       .rpt-chart-grid-3 {
         display: grid;
@@ -213,8 +215,11 @@
       }
       .rpt-chart-col .rpt-chart-img {
         margin-top: 0;
-        max-height: 80px;
-        padding: 2px;
+        height: 118px;
+        max-height: 124px;
+        border: none;
+        background: #ffffff;
+        padding: 0;
       }
       ul.rpt-bullets {
         margin: 0 0 12px 0;
@@ -1983,17 +1988,17 @@
         const ovImpChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.impressions ?? null), color: '#1d4ed8' }],
-          82
+          126
         );
         const ovCallsChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.calls ?? null), color: '#0f766e' }],
-          82
+          126
         );
         const ovDirsChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
           [{ data: curDaily.map(r => r.directions ?? null), color: '#b45309' }],
-          82
+          126
         );
         const boChartImg = renderCrispLineSnapshot(
           curDaily.map(r => r.date),
@@ -2093,14 +2098,25 @@
         const kwNarrative = `This section reviews <strong>${kwRows.length}</strong> tracked search keywords for ${periodText}, pairing current-month leaders with cumulative <strong>${state.selectedYear}</strong> rankings across the reporting period. Keyword analysis matters because search queries expose the exact language, service urgency, and regional expectations customers bring to Google before selecting a provider. Monitoring rising terms alongside low-volume entries below the <strong>15</strong>-impression privacy threshold guides GBP attributes, service listings, and local campaign messaging.`;
 
         return `
-          <div class="rpt-running-header">
-            <span>Google Business Profile Performance Report</span>
-            <span>${periodText} (${curYm})</span>
-          </div>
-          <div class="rpt-running-footer">
-            <span>Google Business Profile Monitor • Commercial Report</span>
-            <span>Last Sync: ${state.lastSync}</span>
-          </div>
+          <table class="rpt-shell">
+            <thead>
+              <tr><th>
+                <div class="rpt-running-header">
+                  <span>Google Business Profile Performance Report</span>
+                  <span>${periodText} (${curYm})</span>
+                </div>
+              </th></tr>
+            </thead>
+            <tfoot>
+              <tr><td>
+                <div class="rpt-running-footer">
+                  <span>Google Business Profile Monitor • Commercial Report</span>
+                  <span>Last Sync: ${state.lastSync}</span>
+                </div>
+              </td></tr>
+            </tfoot>
+            <tbody>
+              <tr><td>
           <div class="rpt-masthead">
             <div>
               <h1 class="rpt-title">Google Business Profile Performance Report</h1>
@@ -2237,6 +2253,9 @@
             <span>Google Business Profile Monitor • Commercial Report</span>
             <span>Confidential — Internal / Client Review</span>
           </div>
+              </td></tr>
+            </tbody>
+          </table>
         `;
       }
 
