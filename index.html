@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GBP Monitor — Stars Garage</title>
+  <title>Google Business Profile Monitor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -124,11 +124,15 @@
     <header class="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-panel)]/95 backdrop-blur-sm">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded bg-[var(--bg-panel-alt)] border border-[var(--border-hairline)] text-[var(--text-primary)] flex items-center justify-center text-[11px] font-semibold tracking-wider shrink-0">GBP</div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">GBP Monitor — Stars Garage</h1>
-            <p class="text-xs text-[var(--text-muted)] dark:text-[var(--text-secondary)] truncate">Daily Performance • YoY Comparison • Breakout</p>
+          <!-- Custom Logo: White circle, filled 5-pointed red star, white 'G' in the middle -->
+          <div class="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 100 100" class="w-9 h-9" xmlns="http://www.w3.org/2000/svg" aria-label="Google Business Profile Monitor Logo">
+              <circle cx="50" cy="50" r="48" fill="#ffffff" />
+              <polygon points="50,6 62.35,34.95 93.75,37.8 69.95,58.55 77.05,89.25 50,73.1 22.95,89.25 30.05,58.55 6.25,37.8 37.65,34.95" fill="#dc2626" />
+              <text x="50" y="61" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="800">G</text>
+            </svg>
           </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Google Business Profile Monitor</h1>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
@@ -211,14 +215,15 @@
           </div>
         </div>
 
-        <!-- Daily Chart: Current Period vs Previous Year -->
+        <!-- Daily Chart: Current Period vs Previous Year (with All stacked line option) -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h3 class="text-sm font-bold text-[#0f766e] dark:text-[#2dd4bf]">Daily Trend</h3>
-            <div class="flex items-center gap-1.5">
-              <button data-metric="impressions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-500 text-navy-950 cursor-pointer">Impressions</button>
-              <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] cursor-pointer">Calls</button>
-              <button data-metric="directions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] cursor-pointer">Directions</button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button data-metric="all" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn">All</button>
+              <button data-metric="impressions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn seg-btn-active">Impressions</button>
+              <button data-metric="calls" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn">Calls</button>
+              <button data-metric="directions" type="button" class="ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn">Directions</button>
             </div>
           </div>
           <div class="relative h-72 w-full"><canvas id="overviewChart"></canvas></div>
@@ -240,7 +245,7 @@
           </table>
         </div>
 
-        <!-- Overlapping Year-Wise Chart (19-month rolling coverage) -->
+        <!-- Overlapping Year-Wise Chart (19-month rolling coverage, with All stacked option) -->
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
@@ -252,7 +257,8 @@
                 <button data-window="6m" type="button" class="yoy-win-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn seg-btn-active">6M</button>
                 <button data-window="12m" type="button" class="yoy-win-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">12M</button>
               </div>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-yoy-metric="all" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">All</button>
                 <button data-yoy-metric="impressions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn seg-btn-active">Impressions</button>
                 <button data-yoy-metric="calls" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">Calls</button>
                 <button data-yoy-metric="directions" type="button" class="yoy-metric-btn px-2.5 py-1 rounded text-xs cursor-pointer seg-btn">Directions</button>
@@ -266,24 +272,15 @@
       <!-- TAB 2: IMPRESSIONS BREAKOUT -->
       <section id="tab-breakout" class="hidden space-y-5">
         <div id="breakoutKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        <div class="rounded-xl surface-card p-4">
-          <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Daily Impressions Breakout (Maps vs Search • Mobile vs Desktop)</h3>
-          <div class="relative h-72 w-full"><canvas id="breakoutChart"></canvas></div>
-        </div>
-        <div class="rounded-xl surface-card p-4 overflow-x-auto">
-          <table class="w-full text-left text-xs border-collapse tabular-nums">
-            <thead class="bg-[var(--bg-panel-alt)] text-[var(--text-secondary)]">
-              <tr>
-                <th class="py-2 px-3">Date</th>
-                <th class="py-2 px-3 text-right">Desktop Maps</th>
-                <th class="py-2 px-3 text-right">Desktop Search</th>
-                <th class="py-2 px-3 text-right">Mobile Maps</th>
-                <th class="py-2 px-3 text-right">Mobile Search</th>
-                <th class="py-2 px-3 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody id="breakoutTable" class="divide-y divide-[var(--border-subtle)]"></tbody>
-          </table>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 rounded-xl surface-card p-4">
+            <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Daily Impressions Breakout (Maps vs Search • Mobile vs Desktop)</h3>
+            <div class="relative h-72 w-full"><canvas id="breakoutChart"></canvas></div>
+          </div>
+          <div class="rounded-xl surface-card p-4 flex flex-col">
+            <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Breakout Share</h3>
+            <div class="relative h-72 w-full flex-1"><canvas id="breakoutPieChart"></canvas></div>
+          </div>
         </div>
       </section>
 
@@ -293,20 +290,6 @@
         <div class="rounded-xl surface-card p-4">
           <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Daily Actions (Clicks, Messages, Bookings, Menu)</h3>
           <div class="relative h-72 w-full"><canvas id="otherChart"></canvas></div>
-        </div>
-        <div class="rounded-xl surface-card p-4 overflow-x-auto">
-          <table class="w-full text-left text-xs border-collapse tabular-nums">
-            <thead class="bg-[var(--bg-panel-alt)] text-[var(--text-secondary)]">
-              <tr>
-                <th class="py-2 px-3">Date</th>
-                <th class="py-2 px-3 text-right">Website Clicks</th>
-                <th class="py-2 px-3 text-right">Messages</th>
-                <th class="py-2 px-3 text-right">Bookings</th>
-                <th class="py-2 px-3 text-right">Menu Clicks</th>
-              </tr>
-            </thead>
-            <tbody id="otherTable" class="divide-y divide-[var(--border-subtle)]"></tbody>
-          </table>
         </div>
       </section>
 
@@ -334,7 +317,7 @@
     <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-panel)] mt-8">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <div>
-          <span class="font-semibold text-[var(--text-primary)]">Stars Garage GBP Monitor</span> • 19-month rolling reporting window
+          <span class="font-semibold text-[var(--text-primary)]">Google Business Profile Monitor</span> • 19-month rolling reporting window
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>Daily Sync: <strong class="text-[var(--text-primary)]">01:00 AM</strong> (append &amp; deduplicate)</span>
@@ -346,7 +329,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'gbp_monitor_sg_v13_yoy_bars';
+      const STORAGE_KEY = 'gbp_monitor_sg_v14_all_pie_brand';
       const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwhUzjSwtCG0-unyEoQdYDsCSlGAHue459d5ChBtjbRrarKsYTJ9amg-FrHf-Geqash/exec';
       const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const NO_DATA = 'No data';
@@ -371,6 +354,7 @@
       let overviewChart = null;
       let yearOverlapChart = null;
       let breakoutChart = null;
+      let breakoutPieChart = null;
       let otherChart = null;
       let yoyImpBarChart = null;
       let yoyCallsBarChart = null;
@@ -694,10 +678,11 @@
         yoyCallsBarChart = renderTwoBarMetricChart(yoyCallsBarChart, 'yoyCallsBarChart', cCalls, pCalls, String(state.selectedYear), String(state.selectedYear - 1), '#14b8a6');
         yoyDirsBarChart = renderTwoBarMetricChart(yoyDirsBarChart, 'yoyDirsBarChart', cDirs, pDirs, String(state.selectedYear), String(state.selectedYear - 1), '#d97706');
 
+        // Daily Trend chart buttons & rendering (including 'all' stacked line chart)
         document.querySelectorAll('.ov-metric-btn').forEach(b => {
           const on = b.dataset.metric === state.overviewMetric;
           b.className = 'ov-metric-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer ' +
-            (on ? 'font-semibold seg-btn-active' : 'seg-btn');
+            (on ? 'font-semibold seg-btn seg-btn-active' : 'seg-btn');
         });
 
         const daysInMonth = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
@@ -711,57 +696,114 @@
         const colorMap = { impressions: '#2f80ed', calls: '#14b8a6', directions: '#d97706' };
 
         const ovCtx = document.getElementById('overviewChart').getContext('2d');
-        const ovGrad = ovCtx.createLinearGradient(0, 0, 0, 280);
-        ovGrad.addColorStop(0, colorMap[mk] + '2e');
-        ovGrad.addColorStop(1, colorMap[mk] + '00');
-
         if (overviewChart) overviewChart.destroy();
-        overviewChart = new Chart(ovCtx, {
-          type: 'line',
-          data: {
-            labels: labels.map(l => 'Day ' + l),
-            datasets: [
-              {
-                label: periodText,
-                data: labels.map(l => curByDay[l] ? Number(curByDay[l][mk] ?? 0) : null),
-                borderColor: colorMap[mk],
-                backgroundColor: ovGrad,
-                fill: true,
-                borderWidth: 2.25,
-                tension: 0.38,
-                cubicInterpolationMode: 'monotone',
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                spanGaps: false
-              },
-              {
-                label: prevPeriodText,
-                data: labels.map(l => prevByDay[l] ? Number(prevByDay[l][mk] ?? 0) : null),
-                borderColor: '#94a3b8',
-                backgroundColor: 'transparent',
-                borderWidth: 1.75,
-                borderDash: [5, 4],
-                tension: 0.38,
-                cubicInterpolationMode: 'monotone',
-                pointRadius: 0,
-                pointHoverRadius: 3.5,
-                spanGaps: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
+
+        if (mk === 'all') {
+          overviewChart = new Chart(ovCtx, {
+            type: 'line',
+            data: {
+              labels: labels.map(l => 'Day ' + l),
+              datasets: [
+                {
+                  label: 'Impressions',
+                  data: labels.map(l => curByDay[l] ? Number(curByDay[l].impressions ?? 0) : 0),
+                  borderColor: '#2f80ed',
+                  backgroundColor: 'rgba(47, 128, 237, 0.22)',
+                  fill: true,
+                  borderWidth: 2,
+                  tension: 0.36,
+                  pointRadius: 0,
+                  pointHoverRadius: 4
+                },
+                {
+                  label: 'Calls',
+                  data: labels.map(l => curByDay[l] ? Number(curByDay[l].calls ?? 0) : 0),
+                  borderColor: '#14b8a6',
+                  backgroundColor: 'rgba(20, 184, 166, 0.25)',
+                  fill: true,
+                  borderWidth: 2,
+                  tension: 0.36,
+                  pointRadius: 0,
+                  pointHoverRadius: 4
+                },
+                {
+                  label: 'Directions',
+                  data: labels.map(l => curByDay[l] ? Number(curByDay[l].directions ?? 0) : 0),
+                  borderColor: '#d97706',
+                  backgroundColor: 'rgba(217, 119, 6, 0.25)',
+                  fill: true,
+                  borderWidth: 2,
+                  tension: 0.36,
+                  pointRadius: 0,
+                  pointHoverRadius: 4
+                }
+              ]
             },
-            scales: {
-              x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, maxTicksLimit: 10, font: { size: 11 } } },
-              y: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
+              },
+              scales: {
+                x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, maxTicksLimit: 10, font: { size: 11 } } },
+                y: { stacked: true, beginAtZero: true, grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
+              }
             }
-          }
-        });
+          });
+        } else {
+          const ovGrad = ovCtx.createLinearGradient(0, 0, 0, 280);
+          ovGrad.addColorStop(0, colorMap[mk] + '2e');
+          ovGrad.addColorStop(1, colorMap[mk] + '00');
+
+          overviewChart = new Chart(ovCtx, {
+            type: 'line',
+            data: {
+              labels: labels.map(l => 'Day ' + l),
+              datasets: [
+                {
+                  label: periodText,
+                  data: labels.map(l => curByDay[l] ? Number(curByDay[l][mk] ?? 0) : null),
+                  borderColor: colorMap[mk],
+                  backgroundColor: ovGrad,
+                  fill: true,
+                  borderWidth: 2.25,
+                  tension: 0.38,
+                  cubicInterpolationMode: 'monotone',
+                  pointRadius: 0,
+                  pointHoverRadius: 4,
+                  spanGaps: false
+                },
+                {
+                  label: prevPeriodText,
+                  data: labels.map(l => prevByDay[l] ? Number(prevByDay[l][mk] ?? 0) : null),
+                  borderColor: '#94a3b8',
+                  backgroundColor: 'transparent',
+                  borderWidth: 1.75,
+                  borderDash: [5, 4],
+                  tension: 0.38,
+                  cubicInterpolationMode: 'monotone',
+                  pointRadius: 0,
+                  pointHoverRadius: 3.5,
+                  spanGaps: false
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
+              },
+              scales: {
+                x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, maxTicksLimit: 10, font: { size: 11 } } },
+                y: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
+              }
+            }
+          });
+        }
 
         document.getElementById('overviewDailyTable').innerHTML = curDaily.length ? curDaily.map(r => `
           <tr>
@@ -772,6 +814,7 @@
           </tr>
         `).join('') : `<tr><td colspan="4" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
+        // Year-Wise Overlap chart (including 'all' stacked line chart)
         const winMode = state.yearOverlapWindow === '12m' ? '12m' : '6m';
         document.querySelectorAll('.yoy-win-btn').forEach(b => {
           const on = b.dataset.window === winMode;
@@ -787,69 +830,113 @@
           : Array.from({ length: 6 }, (_, i) => ((state.selectedMonth - 1 - (5 - i) + 120) % 12) + 1);
         const windowLabels = windowMonths.map(m => MONTH_NAMES[m - 1]);
 
-        document.getElementById('yoyTitle').textContent = winMode === '12m'
-          ? 'Year-Wise Overlap (12M)'
-          : 'Year-Wise Overlap (6M)';
-        document.getElementById('yoySubtitle').textContent = winMode === '12m'
-          ? 'Jan–Dec comparison across available years (2025–2026)'
-          : `6-month window ending ${MONTH_NAMES[state.selectedMonth - 1]} across available years`;
-
-        const availYearsSet = new Set([2025, 2026]);
-        (state.months || []).forEach(m => {
-          const y = Number((m.month || '').slice(0, 4));
-          if (y >= 2025) availYearsSet.add(y);
-        });
-        const availYears = Array.from(availYearsSet).sort((a, b) => a - b);
-        const yearColorMap = {
-          2025: '#f59e0b',
-          2026: '#2563eb',
-          2027: '#ec4899'
-        };
-        const fallbackPalette = ['#14b8a6', '#8b5cf6', '#f97316'];
         const ymk = state.yearOverlapMetric;
-
-        const yearDatasets = availYears.map((yr, idx) => {
-          const series = windowMonths.map(mNum => {
-            const adjYear = (winMode === '6m' && mNum > state.selectedMonth) ? yr - 1 : yr;
-            const key = ymKey(adjYear, mNum);
-            const row = getMonthSummaryOrNull(key);
-            return row ? Number(row[ymk] ?? 0) : null;
-          });
-          const isCurrentYear = yr === state.selectedYear;
-          const yrColor = yearColorMap[yr] || fallbackPalette[idx % fallbackPalette.length];
-          return {
-            type: 'line',
-            label: String(yr),
-            data: series,
-            borderColor: yrColor,
-            backgroundColor: 'transparent',
-            borderWidth: isCurrentYear ? 2.5 : 1.75,
-            borderDash: isCurrentYear ? [] : [5, 4],
-            tension: 0.36,
-            cubicInterpolationMode: 'monotone',
-            pointRadius: isCurrentYear ? 2.5 : 0,
-            pointHoverRadius: 4,
-            spanGaps: false
-          };
-        });
+        document.getElementById('yoyTitle').textContent = ymk === 'all'
+          ? `Stacked Metrics (${winMode.toUpperCase()} — ${state.selectedYear})`
+          : (winMode === '12m' ? 'Year-Wise Overlap (12M)' : 'Year-Wise Overlap (6M)');
+        document.getElementById('yoySubtitle').textContent = ymk === 'all'
+          ? `Stacked Impressions, Calls & Directions for ${state.selectedYear}`
+          : (winMode === '12m'
+            ? 'Jan–Dec comparison across available years (2025–2026)'
+            : `6-month window ending ${MONTH_NAMES[state.selectedMonth - 1]} across available years`);
 
         if (yearOverlapChart) yearOverlapChart.destroy();
-        yearOverlapChart = new Chart(document.getElementById('yearOverlapChart').getContext('2d'), {
-          data: { labels: windowLabels, datasets: yearDatasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
-            },
-            scales: {
-              x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } },
-              y: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
-            }
-          }
-        });
 
+        if (ymk === 'all') {
+          const stackedKeys = [
+            { key: 'impressions', label: 'Impressions', border: '#2f80ed', bg: 'rgba(47, 128, 237, 0.22)' },
+            { key: 'calls', label: 'Calls', border: '#14b8a6', bg: 'rgba(20, 184, 166, 0.25)' },
+            { key: 'directions', label: 'Directions', border: '#d97706', bg: 'rgba(217, 119, 6, 0.25)' }
+          ];
+          const stackedDatasets = stackedKeys.map(sk => ({
+            type: 'line',
+            label: sk.label,
+            data: windowMonths.map(mNum => {
+              const adjYear = (winMode === '6m' && mNum > state.selectedMonth) ? state.selectedYear - 1 : state.selectedYear;
+              const row = getMonthSummaryOrNull(ymKey(adjYear, mNum));
+              return row ? Number(row[sk.key] ?? 0) : 0;
+            }),
+            borderColor: sk.border,
+            backgroundColor: sk.bg,
+            fill: true,
+            borderWidth: 2,
+            tension: 0.36,
+            pointRadius: 2,
+            pointHoverRadius: 4
+          }));
+
+          yearOverlapChart = new Chart(document.getElementById('yearOverlapChart').getContext('2d'), {
+            data: { labels: windowLabels, datasets: stackedDatasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
+              },
+              scales: {
+                x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } },
+                y: { stacked: true, beginAtZero: true, grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
+              }
+            }
+          });
+        } else {
+          const availYearsSet = new Set([2025, 2026]);
+          (state.months || []).forEach(m => {
+            const y = Number((m.month || '').slice(0, 4));
+            if (y >= 2025) availYearsSet.add(y);
+          });
+          const availYears = Array.from(availYearsSet).sort((a, b) => a - b);
+          const yearColorMap = {
+            2025: '#f59e0b',
+            2026: '#2563eb',
+            2027: '#ec4899'
+          };
+          const fallbackPalette = ['#14b8a6', '#8b5cf6', '#f97316'];
+
+          const yearDatasets = availYears.map((yr, idx) => {
+            const series = windowMonths.map(mNum => {
+              const adjYear = (winMode === '6m' && mNum > state.selectedMonth) ? yr - 1 : yr;
+              const key = ymKey(adjYear, mNum);
+              const row = getMonthSummaryOrNull(key);
+              return row ? Number(row[ymk] ?? 0) : null;
+            });
+            const isCurrentYear = yr === state.selectedYear;
+            const yrColor = yearColorMap[yr] || fallbackPalette[idx % fallbackPalette.length];
+            return {
+              type: 'line',
+              label: String(yr),
+              data: series,
+              borderColor: yrColor,
+              backgroundColor: 'transparent',
+              borderWidth: isCurrentYear ? 2.5 : 1.75,
+              borderDash: isCurrentYear ? [] : [5, 4],
+              tension: 0.36,
+              cubicInterpolationMode: 'monotone',
+              pointRadius: isCurrentYear ? 2.5 : 0,
+              pointHoverRadius: 4,
+              spanGaps: false
+            };
+          });
+
+          yearOverlapChart = new Chart(document.getElementById('yearOverlapChart').getContext('2d'), {
+            data: { labels: windowLabels, datasets: yearDatasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 14, font: { size: 11 } } }
+              },
+              scales: {
+                x: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } },
+                y: { grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        // TAB 2: Impressions Breakout (KPIs + Line Chart + Pie Chart; no daily table)
         const bCards = [
           ['Desktop Maps', cur?.desktopMaps ?? null, prev?.desktopMaps ?? null, 'topic-desktop-maps'],
           ['Desktop Search', cur?.desktopSearch ?? null, prev?.desktopSearch ?? null, 'topic-desktop-search'],
@@ -901,17 +988,45 @@
           }
         });
 
-        document.getElementById('breakoutTable').innerHTML = curDaily.length ? curDaily.map(r => `
-          <tr>
-            <td class="py-2 px-3 font-medium">${r.date}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.desktopMaps)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.desktopSearch)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.mobileMaps)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.mobileSearch)}</td>
-            <td class="py-2 px-3 text-right font-semibold">${fmtVal(r.impressions)}</td>
-          </tr>
-        `).join('') : `<tr><td colspan="6" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
+        const dmVal = Number(cur?.desktopMaps ?? 0);
+        const dsVal = Number(cur?.desktopSearch ?? 0);
+        const mmVal = Number(cur?.mobileMaps ?? 0);
+        const msVal = Number(cur?.mobileSearch ?? 0);
+        if (breakoutPieChart) breakoutPieChart.destroy();
+        breakoutPieChart = new Chart(document.getElementById('breakoutPieChart').getContext('2d'), {
+          type: 'pie',
+          data: {
+            labels: ['Desktop Maps', 'Desktop Search', 'Mobile Maps', 'Mobile Search'],
+            datasets: [{
+              data: [dmVal, dsVal, mmVal, msVal],
+              backgroundColor: ['#38bdf8', '#818cf8', '#f59e0b', '#10b981'],
+              borderColor: state.theme === 'dark' ? '#171a20' : '#ffffff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: chartPalette().text, usePointStyle: true, boxWidth: 10, font: { size: 11 }, padding: 12 }
+              },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                    const v = ctx.parsed || 0;
+                    const pct = ((v / total) * 100).toFixed(1);
+                    return ` ${ctx.label}: ${v.toLocaleString()} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
 
+        // TAB 3: Other Actions (KPIs + Line Chart; no daily table)
         const oCards = [
           ['Website Clicks', cur?.clicks ?? null, prev?.clicks ?? null, 'topic-clicks'],
           ['Messages', cur?.messages ?? null, prev?.messages ?? null, 'topic-messages'],
@@ -962,16 +1077,6 @@
             }
           }
         });
-
-        document.getElementById('otherTable').innerHTML = curDaily.length ? curDaily.map(r => `
-          <tr>
-            <td class="py-2 px-3 font-medium">${r.date}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.clicks)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.messages)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.bookings)}</td>
-            <td class="py-2 px-3 text-right">${fmtVal(r.menuClicks)}</td>
-          </tr>
-        `).join('') : `<tr><td colspan="5" class="py-6 text-center text-[var(--text-secondary)] italic">${NO_DATA} for ${curYm}</td></tr>`;
 
         function normalizeKwMonth(raw) {
           if (!raw) return '';
@@ -1047,7 +1152,7 @@
         const lines = rows.map(r => [r.date,r.impressions,r.desktopMaps,r.desktopSearch,r.mobileMaps,r.mobileSearch,r.calls,r.clicks,r.directions,r.messages,r.bookings,r.menuClicks].join(','));
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([[header, ...lines].join('\n')], { type: 'text/csv' }));
-        a.download = 'stars-garage-' + curYm + '.csv'; a.click();
+        a.download = 'gbp-monitor-' + curYm + '.csv'; a.click();
       };
 
       async function onPeriodChange() {
