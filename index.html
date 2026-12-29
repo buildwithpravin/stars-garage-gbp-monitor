@@ -1099,10 +1099,53 @@
         });
       }
 
+        function formatReadableTimestamp(raw) {
+          if (!raw) return 'Unknown time';
+          const dt = new Date(raw);
+          if (isNaN(dt.getTime())) return String(raw);
+          return dt.toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+        function parseLogNewRowsSummary(detailsText) {
+          const text = String(detailsText || '');
+          const perfFetchedMatch = text.match(/Perf fetched:\s*(-?\d+)/i);
+          const perfDupesMatch = text.match(/removed dupes:\s*(-?\d+)/i);
+          const kwFetchedMatch = text.match(/Kw fetched:\s*(-?\d+)/i);
+          const kwDupesMatch = text.match(/Kw[^|]*removed dupes:\s*(-?\d+)/i) || text.match(/Kw fetched:\s*-?\d+,\s*removed dupes:\s*(-?\d+)/i);
+
+          const fmtDelta = (label, n) => {
+            if (n > 0) return `Perf +${n}`.replace('Perf', label);
+            if (n < 0) return `${label} ${n}`;
+            return `${label} unchanged`;
+          };
+
+          const parts = [];
+          if (perfFetchedMatch && perfDupesMatch) {
+            const perfNew = Number(perfFetchedMatch[1]) - Number(perfDupesMatch[1]);
+            parts.push(fmtDelta('Perf', perfNew));
+          }
+          if (kwFetchedMatch && kwDupesMatch) {
+            const kwNew = Number(kwFetchedMatch[1]) - Number(kwDupesMatch[1]);
+            parts.push(fmtDelta('Keywords', kwNew));
+          }
+          return parts.join(' · ');
+        }
+
       function render() {
         document.getElementById('lastSync').textContent = state.lastSync;
         const lastUpdatedEl = document.getElementById('lastUpdated');
-        if (lastUpdatedEl) lastUpdatedEl.textContent = state.lastUpdated || state.lastSync;
+        if (lastUpdatedEl) {
+          const latestLog = (state.logs && state.logs.length) ? state.logs[0] : null;
+          const latestTs = latestLog ? (latestLog.Timestamp || latestLog.timestamp || '') : '';
+          lastUpdatedEl.textContent = latestTs
+            ? formatReadableTimestamp(latestTs)
+            : (state.lastUpdated || state.lastSync);
+        }
         document.getElementById('logsCount').textContent = (state.logs || []).length;
 
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
@@ -1789,36 +1832,6 @@
           diffPanel.classList.add('hidden');
         }
 
-        function formatReadableTimestamp(raw) {
-          if (!raw) return 'Unknown time';
-          const dt = new Date(raw);
-          if (isNaN(dt.getTime())) return String(raw);
-          return dt.toLocaleString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          });
-        }
-        function parseLogNewRowsSummary(detailsText) {
-          const text = String(detailsText || '');
-          const perfFetchedMatch = text.match(/Perf fetched:\s*(-?\d+)/i);
-          const perfDupesMatch = text.match(/removed dupes:\s*(-?\d+)/i);
-          const kwFetchedMatch = text.match(/Kw fetched:\s*(-?\d+)/i);
-          const kwDupesMatch = text.match(/Kw[^|]*removed dupes:\s*(-?\d+)/i) || text.match(/Kw fetched:\s*-?\d+,\s*removed dupes:\s*(-?\d+)/i);
-
-          const parts = [];
-          if (perfFetchedMatch && perfDupesMatch) {
-            const perfNew = Number(perfFetchedMatch[1]) - Number(perfDupesMatch[1]);
-            parts.push(`New rows ${perfNew} in performance`);
-          }
-          if (kwFetchedMatch && kwDupesMatch) {
-            const kwNew = Number(kwFetchedMatch[1]) - Number(kwDupesMatch[1]);
-            parts.push(`New rows ${kwNew} in keywords`);
-          }
-          return parts.join(' • ');
-        }
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => {
           const rawTs = l.Timestamp || l.timestamp || '';
           const readableTs = formatReadableTimestamp(rawTs);
