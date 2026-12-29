@@ -455,6 +455,7 @@
           <button data-tab="insights" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
           <button data-tab="breakout" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Breakout</button>
           <button data-tab="other" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
+          <button data-tab="visits" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Visits</button>
           <button data-tab="keywords" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
           <button data-tab="logs" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
@@ -703,6 +704,53 @@
         </div>
       </section>
 
+      <!-- TAB: VISITS (Popular Times / Busyness) -->
+      <section id="tab-visits" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl surface-card topic-card topic-impressions p-4 space-y-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Live Status</span>
+            <div id="visitsLiveStatus" class="text-xl sm:text-2xl font-extrabold topic-value tabular-nums">Not available</div>
+            <div class="text-[11px] text-[var(--text-muted)]">From Google Maps Popular Times</div>
+          </div>
+          <div class="rounded-xl surface-card topic-card topic-calls p-4 space-y-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Peak Busyness</span>
+            <div id="visitsPeakScore" class="text-3xl sm:text-4xl font-extrabold topic-value tabular-nums">—</div>
+            <div id="visitsPeakLabel" class="text-[11px] text-[var(--text-muted)]">Select a day below</div>
+          </div>
+          <div class="rounded-xl surface-card topic-card topic-directions p-4 space-y-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Last Updated</span>
+            <div id="visitsUpdatedAt" class="text-sm sm:text-base font-bold topic-value tabular-nums">Not synced yet</div>
+            <div class="text-[11px] text-[var(--text-muted)]">Source: popular_times sheet</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl surface-card p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Hourly Popular Times (Busy / Not Busy)</h3>
+              <p class="text-[11px] text-[var(--text-secondary)]">Relative busyness score (0–100) by hour for the selected day</p>
+            </div>
+            <div id="visitsDayButtons" class="flex items-center gap-1.5 flex-wrap"></div>
+          </div>
+          <div class="relative h-72 w-full"><canvas id="visitsChart"></canvas></div>
+        </div>
+
+        <div class="rounded-xl surface-card p-4 overflow-x-auto">
+          <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Hourly Breakdown</h3>
+          <table class="w-full text-left text-xs border-collapse tabular-nums">
+            <thead class="bg-[var(--bg-panel-alt)] text-[var(--text-secondary)]">
+              <tr>
+                <th class="py-2 px-3">Day</th>
+                <th class="py-2 px-3">Time</th>
+                <th class="py-2 px-3 text-right">Busyness</th>
+                <th class="py-2 px-3">Note</th>
+              </tr>
+            </thead>
+            <tbody id="visitsTable" class="divide-y divide-[var(--border-subtle)]"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- TAB 5: LOGS -->
       <section id="tab-logs" class="hidden space-y-2.5"><div id="logsList" class="space-y-2.5"></div></section>
     </main>
@@ -747,7 +795,9 @@
         keywords: [],
         logs: [],
         dailyCache: {},
-        keywordsCache: {}
+        keywordsCache: {},
+        visits: { liveStatus: 'Not available', updatedAt: '', rows: [] },
+        selectedVisitDay: ''
       };
 
       const barTopAndMidPctPlugin = {
@@ -849,6 +899,7 @@
       let yoyCallsBarChart = null;
       let yoyDirsBarChart = null;
       let insDowChart = null;
+      let visitsChart = null;
       let lastSnapshotDiff = null;
 
       try {
@@ -966,7 +1017,7 @@
                   ? 'font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-secondary)]'
                   : 'font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]'));
         });
-        ['overview', 'breakout', 'other', 'keywords', 'insights', 'logs'].forEach(t => {
+        ['overview', 'breakout', 'other', 'visits', 'keywords', 'insights', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
         save();
@@ -1052,6 +1103,20 @@
           }
           state.keywordsCache[curYm] = syncedKw;
           state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
+          const rawVisits = curData?.popular_times || curData?.visits || null;
+          if (rawVisits && Array.isArray(rawVisits.rows)) {
+            state.visits = {
+              liveStatus: rawVisits.liveStatus || 'Not available',
+              updatedAt: rawVisits.updatedAt || '',
+              rows: rawVisits.rows
+            };
+          } else if (Array.isArray(rawVisits)) {
+            state.visits = {
+              liveStatus: rawVisits[0]?.live_status || rawVisits[0]?.liveStatus || 'Not available',
+              updatedAt: rawVisits[0]?.updated_at || rawVisits[0]?.updatedAt || '',
+              rows: rawVisits
+            };
+          }
           const nowDate = new Date();
           state.lastSyncAt = nowDate.toISOString();
           state.lastSync = nowDate.toLocaleTimeString();
@@ -1885,6 +1950,86 @@
         } else {
           diffPanel.classList.add('hidden');
         }
+
+        // TAB: VISITS (Popular Times)
+        const visitRows = Array.isArray(state.visits?.rows) ? state.visits.rows : [];
+        const normalizedVisits = visitRows.map(r => ({
+          day: String(r.day || r.Day || ''),
+          time: String(r.time || r.Time || ''),
+          score: Number(r.busyness_score ?? r.busynessScore ?? r.score ?? 0),
+          info: String(r.info || r.Info || ''),
+          liveStatus: String(r.live_status || r.liveStatus || state.visits?.liveStatus || 'Not available'),
+          updatedAt: String(r.updated_at || r.updatedAt || state.visits?.updatedAt || '')
+        }));
+
+        const visitDays = Array.from(new Set(normalizedVisits.map(r => r.day).filter(Boolean)));
+        if (!state.selectedVisitDay || !visitDays.includes(state.selectedVisitDay)) {
+          const todayName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+          state.selectedVisitDay = visitDays.find(d => d.toLowerCase().startsWith(todayName.toLowerCase().slice(0, 3))) || visitDays[0] || '';
+        }
+
+        const dayRows = state.selectedVisitDay
+          ? normalizedVisits.filter(r => r.day === state.selectedVisitDay)
+          : normalizedVisits;
+
+        const liveText = normalizedVisits[0]?.liveStatus || state.visits?.liveStatus || 'Not available';
+        const updText = normalizedVisits[0]?.updatedAt || state.visits?.updatedAt || '';
+        document.getElementById('visitsLiveStatus').textContent = liveText;
+        document.getElementById('visitsUpdatedAt').textContent = updText ? formatReadableTimestamp(updText) : 'Not synced yet';
+
+        const peakRow = dayRows.reduce((best, r) => (r.score > best.score ? r : best), { score: 0, time: '' });
+        document.getElementById('visitsPeakScore').textContent = dayRows.length ? peakRow.score + '/100' : '—';
+        document.getElementById('visitsPeakLabel').textContent = dayRows.length && peakRow.time
+          ? `Peak around ${peakRow.time} (${state.selectedVisitDay})`
+          : 'No hourly graph data yet';
+
+        document.getElementById('visitsDayButtons').innerHTML = visitDays.map(d => {
+          const active = d === state.selectedVisitDay;
+          return `<button type="button" data-visit-day="${d}" class="visit-day-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn ${active ? 'seg-btn-active' : ''}">${d}</button>`;
+        }).join('');
+        document.querySelectorAll('.visit-day-btn').forEach(btn => {
+          btn.onclick = () => {
+            state.selectedVisitDay = btn.dataset.visitDay;
+            save();
+            render();
+          };
+        });
+
+        const vCtx = document.getElementById('visitsChart').getContext('2d');
+        if (visitsChart) visitsChart.destroy();
+        visitsChart = new Chart(vCtx, {
+          type: 'bar',
+          data: {
+            labels: dayRows.map(r => r.time || '—'),
+            datasets: [{
+              label: state.selectedVisitDay ? `${state.selectedVisitDay} Busyness` : 'Busyness',
+              data: dayRows.map(r => r.score),
+              backgroundColor: '#2f80ed',
+              borderRadius: 5,
+              maxBarThickness: 32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: chartPalette().tick, font: { size: 10 } } },
+              y: { beginAtZero: true, max: 100, grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 10 } } }
+            }
+          }
+        });
+
+        document.getElementById('visitsTable').innerHTML = dayRows.length
+          ? dayRows.map(r => `
+              <tr>
+                <td class="py-2 px-3 font-medium">${r.day}</td>
+                <td class="py-2 px-3">${r.time}</td>
+                <td class="py-2 px-3 text-right font-semibold">${r.score}</td>
+                <td class="py-2 px-3 text-[var(--text-secondary)]">${r.info || '—'}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="py-6 text-center text-[var(--text-secondary)] italic">No popular_times rows returned yet. Include popular_times in Apps Script doGet().</td></tr>`;
 
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => {
           const rawTs = l.Timestamp || l.timestamp || '';
