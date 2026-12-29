@@ -468,9 +468,9 @@
             <label for="selYear" class="text-[11px] font-semibold text-[var(--text-secondary)]">Year</label>
             <select id="selYear" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
           </div>
-          <div class="text-xs text-[var(--text-secondary)] leading-tight">
-            <div>Last sync: <strong id="lastSync" class="text-[var(--text-primary)]">Not synced yet</strong></div>
-            <div>Last updated: <strong id="lastUpdated" class="text-[var(--text-primary)]">Not updated yet</strong></div>
+          <div id="syncStatusBox" role="button" tabindex="0" title="Tap to toggle exact timestamp" class="text-xs text-[var(--text-secondary)] leading-tight px-2.5 py-1.5 rounded bg-[var(--bg-panel)] border border-[var(--border-hairline)] cursor-pointer select-none hover:border-[#2f80ed]/60 transition-colors">
+            <div>Last sync: <strong id="lastSync" class="text-[var(--text-primary)] tabular-nums">Not synced yet</strong></div>
+            <div>Last updated: <strong id="lastUpdated" class="text-[var(--text-primary)] tabular-nums">Not updated yet</strong></div>
           </div>
         </div>
       </div>
@@ -738,6 +738,7 @@
         selectedMonth: new Date().getMonth() + 1,
         selectedYear: new Date().getFullYear(),
         lastSync: 'Not synced yet',
+        lastSyncAt: null,
         lastUpdated: 'Not updated yet',
         months: [],
         daily: [],
@@ -1050,6 +1051,7 @@
           state.keywordsCache[curYm] = syncedKw;
           state.logs = Array.isArray(curData?.logs?.rows) ? curData.logs.rows : (Array.isArray(curData?.logs) ? curData.logs : []);
           const nowDate = new Date();
+          state.lastSyncAt = nowDate.toISOString();
           state.lastSync = nowDate.toLocaleTimeString();
           state.lastUpdated = nowDate.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -1099,17 +1101,75 @@
         });
       }
 
+        let showExactTimestamps = false;
+
+        function parseTimestampDate(raw) {
+          if (!raw) return null;
+          if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+          const s = String(raw).trim();
+          const dt = new Date(s);
+          return isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function formatExactTimestamp(raw, includeSeconds = false) {
+          const dt = parseTimestampDate(raw);
+          if (!dt) return raw ? String(raw) : 'Not available';
+          const day = String(dt.getDate()).padStart(2, '0');
+          const mon = MONTH_NAMES[dt.getMonth()] || '';
+          const yr = dt.getFullYear();
+          const hh = String(dt.getHours()).padStart(2, '0');
+          const mm = String(dt.getMinutes()).padStart(2, '0');
+          const ss = String(dt.getSeconds()).padStart(2, '0');
+          return includeSeconds
+            ? `${day} ${mon} ${yr}, ${hh}:${mm}:${ss}`
+            : `${day} ${mon} ${yr}, ${hh}:${mm}`;
+        }
+
+        function formatTimeAgo(raw) {
+          const dt = parseTimestampDate(raw);
+          if (!dt) return null;
+          const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+          if (diffSec < 60) return `${diffSec} sec ago`;
+          const diffMin = Math.floor(diffSec / 60);
+          if (diffMin < 60) return `${diffMin} min${diffMin === 1 ? '' : 's'} ago`;
+          const diffHr = Math.floor(diffMin / 60);
+          if (diffHr < 24) return `${diffHr} hr${diffHr === 1 ? '' : 's'} ago`;
+          const diffDay = Math.floor(diffHr / 24);
+          return `${diffDay} day${diffDay === 1 ? '' : 's'} ago`;
+        }
+
         function formatReadableTimestamp(raw) {
-          if (!raw) return 'Unknown time';
-          const dt = new Date(raw);
-          if (isNaN(dt.getTime())) return String(raw);
-          return dt.toLocaleString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          });
+          const dt = parseTimestampDate(raw);
+          if (!dt) return raw ? String(raw) : 'Unknown time';
+          if (showExactTimestamps) return formatExactTimestamp(dt, false);
+          return formatTimeAgo(dt) || formatExactTimestamp(dt, false);
+        }
+
+        function renderSyncStatusLabels() {
+          const syncEl = document.getElementById('lastSync');
+          const updatedEl = document.getElementById('lastUpdated');
+          const latestLog = (state.logs && state.logs.length) ? state.logs[0] : null;
+          const latestTs = latestLog ? (latestLog.Timestamp || latestLog.timestamp || '') : '';
+
+          if (syncEl) {
+            if (state.lastSyncAt) {
+              syncEl.textContent = showExactTimestamps
+                ? formatExactTimestamp(state.lastSyncAt, true)
+                : (formatTimeAgo(state.lastSyncAt) || formatExactTimestamp(state.lastSyncAt, true));
+            } else {
+              syncEl.textContent = state.lastSync || 'Not synced yet';
+            }
+          }
+
+          if (updatedEl) {
+            if (latestTs) {
+              updatedEl.textContent = showExactTimestamps
+                ? formatExactTimestamp(latestTs, false)
+                : (formatTimeAgo(latestTs) || formatExactTimestamp(latestTs, false));
+            } else {
+              updatedEl.textContent = state.lastUpdated || state.lastSync || 'Not updated yet';
+            }
+          }
         }
         function parseLogNewRowsSummary(detailsText) {
           const text = String(detailsText || '');
@@ -1137,15 +1197,7 @@
         }
 
       function render() {
-        document.getElementById('lastSync').textContent = state.lastSync;
-        const lastUpdatedEl = document.getElementById('lastUpdated');
-        if (lastUpdatedEl) {
-          const latestLog = (state.logs && state.logs.length) ? state.logs[0] : null;
-          const latestTs = latestLog ? (latestLog.Timestamp || latestLog.timestamp || '') : '';
-          lastUpdatedEl.textContent = latestTs
-            ? formatReadableTimestamp(latestTs)
-            : (state.lastUpdated || state.lastSync);
-        }
+        renderSyncStatusLabels();
         document.getElementById('logsCount').textContent = (state.logs || []).length;
 
         const curYm = ymKey(state.selectedYear, state.selectedMonth);
@@ -2429,6 +2481,24 @@
         save();
         render();
       });
+
+      const statusBox = document.getElementById('syncStatusBox');
+      if (statusBox) {
+        const toggleTs = () => {
+          showExactTimestamps = !showExactTimestamps;
+          renderSyncStatusLabels();
+        };
+        statusBox.addEventListener('click', toggleTs);
+        statusBox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleTs();
+          }
+        });
+      }
+      setInterval(() => {
+        if (!showExactTimestamps) renderSyncStatusLabels();
+      }, 1000);
 
       applyTheme();
       populateSelectors();
