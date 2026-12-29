@@ -1359,8 +1359,9 @@
           `;
         }).join('');
 
+        const daysInMonthForPace = new Date(state.selectedYear, state.selectedMonth, 0).getDate();
         const recordedDays = curDaily.length;
-        const projFactor = recordedDays > 0 ? (daysInMonth / recordedDays) : 0;
+        const projFactor = recordedDays > 0 ? (daysInMonthForPace / recordedDays) : 0;
         const projImp = cur ? Math.round(Number(cur.impressions ?? 0) * projFactor) : null;
         const projCalls = cur ? Math.round(Number(cur.calls ?? 0) * projFactor) : null;
         const projDirs = cur ? Math.round(Number(cur.directions ?? 0) * projFactor) : null;
@@ -1371,7 +1372,7 @@
                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold topic-pill">Run-Rate Pace</span>
                 <div class="text-[11px] text-[var(--text-muted)] mt-1">Projected end-of-month</div>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border tabular-nums surface-sub text-[var(--text-secondary)]">${recordedDays}/${daysInMonth}d</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border tabular-nums surface-sub text-[var(--text-secondary)]">${recordedDays}/${daysInMonthForPace}d</span>
             </div>
             <div class="text-3xl sm:text-4xl font-extrabold tracking-tight topic-value tabular-nums">
               ${projImp !== null && recordedDays > 0 ? projImp.toLocaleString() : `<span class="text-[var(--text-muted)] italic text-2xl">${NO_DATA}</span>`}
