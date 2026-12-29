@@ -449,28 +449,30 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
       <!-- Top Controls: Tabs + Month/Year Selector -->
-      <div class="no-print flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button data-tab="overview" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white border border-[#2f80ed] cursor-pointer">Overview</button>
-          <button data-tab="insights" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
-          <button data-tab="breakout" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Impressions Breakout</button>
-          <button data-tab="other" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
-          <button data-tab="keywords" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
-          <button data-tab="logs" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
+      <div class="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+          <button data-tab="overview" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[#2f80ed] text-white border border-[#2f80ed] cursor-pointer">Overview</button>
+          <button data-tab="insights" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Insights</button>
+          <button data-tab="breakout" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Breakout</button>
+          <button data-tab="other" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
+          <button data-tab="keywords" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
+          <button data-tab="logs" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5">
-            <label for="selMonth" class="text-[11px] font-semibold text-[var(--text-secondary)]">Month</label>
-            <select id="selMonth" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+          <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded-lg px-3 py-2 min-h-[42px]">
+              <label for="selMonth" class="text-[11px] font-semibold text-[var(--text-secondary)]">Month</label>
+              <select id="selMonth" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
+            </div>
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded-lg px-3 py-2 min-h-[42px]">
+              <label for="selYear" class="text-[11px] font-semibold text-[var(--text-secondary)]">Year</label>
+              <select id="selYear" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5">
-            <label for="selYear" class="text-[11px] font-semibold text-[var(--text-secondary)]">Year</label>
-            <select id="selYear" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
-          </div>
-          <div id="syncStatusBox" role="button" tabindex="0" title="Tap to toggle exact timestamp" class="text-xs text-[var(--text-secondary)] leading-tight px-2.5 py-1.5 rounded bg-[var(--bg-panel)] border border-[var(--border-hairline)] cursor-pointer select-none hover:border-[#2f80ed]/60 transition-colors">
-            <div>Last sync: <strong id="lastSync" class="text-[var(--text-primary)] tabular-nums">Not synced yet</strong></div>
-            <div>Last updated: <strong id="lastUpdated" class="text-[var(--text-primary)] tabular-nums">Not updated yet</strong></div>
+          <div id="syncStatusBox" role="button" tabindex="0" title="Tap to toggle exact timestamp" class="w-full sm:w-[238px] sm:shrink-0 min-h-[42px] flex flex-col justify-center text-xs text-[var(--text-secondary)] leading-snug px-3 py-1.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-hairline)] cursor-pointer select-none hover:border-[#2f80ed]/60 transition-colors whitespace-nowrap overflow-hidden">
+            <div class="flex items-center justify-between gap-2"><span>Last sync:</span><strong id="lastSync" class="text-[var(--text-primary)] tabular-nums truncate">Not synced yet</strong></div>
+            <div class="flex items-center justify-between gap-2"><span>Last updated:</span><strong id="lastUpdated" class="text-[var(--text-primary)] tabular-nums truncate">Not updated yet</strong></div>
           </div>
         </div>
       </div>
@@ -955,7 +957,7 @@
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
           const isLogs = b.dataset.tab === 'logs';
-          b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ' +
+          b.className = 'tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm cursor-pointer ' +
             (on
               ? (isLogs
                   ? 'font-semibold bg-slate-600 text-slate-100 border border-slate-500'
