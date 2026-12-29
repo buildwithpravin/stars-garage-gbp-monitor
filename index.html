@@ -706,21 +706,21 @@
 
       <!-- TAB: VISITS (Popular Times / Busyness) -->
       <section id="tab-visits" class="hidden space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-xl surface-card topic-card topic-impressions p-4 space-y-1.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Live Status</span>
-            <div id="visitsLiveStatus" class="text-xl sm:text-2xl font-extrabold topic-value tabular-nums">Not available</div>
-            <div class="text-[11px] text-[var(--text-muted)]">From Google Maps Popular Times</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+          <div class="rounded-xl surface-card topic-card topic-impressions p-2.5 sm:p-4 space-y-1 min-w-0">
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold topic-pill truncate">Live Status</span>
+            <div id="visitsLiveStatus" class="text-xs sm:text-2xl font-extrabold topic-value tabular-nums leading-tight break-words">Not available</div>
+            <div class="hidden sm:block text-[11px] text-[var(--text-muted)]">From Google Maps Popular Times</div>
           </div>
-          <div class="rounded-xl surface-card topic-card topic-calls p-4 space-y-1.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Peak Busyness</span>
-            <div id="visitsPeakScore" class="text-3xl sm:text-4xl font-extrabold topic-value tabular-nums">—</div>
-            <div id="visitsPeakLabel" class="text-[11px] text-[var(--text-muted)]">Select a day below</div>
+          <div class="rounded-xl surface-card topic-card topic-calls p-2.5 sm:p-4 space-y-1 min-w-0">
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold topic-pill truncate">Peak</span>
+            <div id="visitsPeakScore" class="text-lg sm:text-4xl font-extrabold topic-value tabular-nums leading-tight">—</div>
+            <div id="visitsPeakLabel" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] leading-snug">Select a day below</div>
           </div>
-          <div class="rounded-xl surface-card topic-card topic-directions p-4 space-y-1.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold topic-pill">Last Updated</span>
-            <div id="visitsUpdatedAt" class="text-sm sm:text-base font-bold topic-value tabular-nums">Not synced yet</div>
-            <div class="text-[11px] text-[var(--text-muted)]">Source: popular_times sheet</div>
+          <div class="rounded-xl surface-card topic-card topic-directions p-2.5 sm:p-4 space-y-1 min-w-0">
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold topic-pill truncate">Updated</span>
+            <div id="visitsUpdatedAt" class="text-[11px] sm:text-base font-bold topic-value tabular-nums leading-tight">Not synced yet</div>
+            <div class="hidden sm:block text-[11px] text-[var(--text-muted)]">Source: popular_times sheet</div>
           </div>
         </div>
 
@@ -1952,10 +1952,24 @@
         }
 
         // TAB: VISITS (Popular Times)
+        const formatVisitDay = (raw) => {
+          const s = String(raw || '').trim();
+          return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+        };
+        const formatVisitTime = (raw) => {
+          if (!raw) return '—';
+          const s = String(raw).trim();
+          const d = new Date(s);
+          if (!isNaN(d.getTime()) && (s.includes('1899') || s.includes('GMT'))) {
+            return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          }
+          return s;
+        };
+
         const visitRows = Array.isArray(state.visits?.rows) ? state.visits.rows : [];
         const normalizedVisits = visitRows.map(r => ({
-          day: String(r.day || r.Day || ''),
-          time: String(r.time || r.Time || ''),
+          day: formatVisitDay(r.day || r.Day || ''),
+          time: formatVisitTime(r.time || r.Time || ''),
           score: Number(r.busyness_score ?? r.busynessScore ?? r.score ?? 0),
           info: String(r.info || r.Info || ''),
           liveStatus: String(r.live_status || r.liveStatus || state.visits?.liveStatus || 'Not available'),
@@ -1985,7 +1999,7 @@
 
         document.getElementById('visitsDayButtons').innerHTML = visitDays.map(d => {
           const active = d === state.selectedVisitDay;
-          return `<button type="button" data-visit-day="${d}" class="visit-day-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer seg-btn ${active ? 'seg-btn-active' : ''}">${d}</button>`;
+          return `<button type="button" data-visit-day="${d}" class="visit-day-btn px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs cursor-pointer seg-btn ${active ? 'seg-btn-active' : ''}">${d.slice(0, 3)}</button>`;
         }).join('');
         document.querySelectorAll('.visit-day-btn').forEach(btn => {
           btn.onclick = () => {
@@ -2006,7 +2020,7 @@
               data: dayRows.map(r => r.score),
               backgroundColor: '#2f80ed',
               borderRadius: 5,
-              maxBarThickness: 32
+              maxBarThickness: 26
             }]
           },
           options: {
@@ -2014,7 +2028,17 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { grid: { display: false }, ticks: { color: chartPalette().tick, font: { size: 10 } } },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: chartPalette().tick,
+                  font: { size: 9 },
+                  maxRotation: 45,
+                  minRotation: 0,
+                  autoSkip: true,
+                  maxTicksLimit: 10
+                }
+              },
               y: { beginAtZero: true, max: 100, grid: { color: chartPalette().grid }, ticks: { color: chartPalette().tick, font: { size: 10 } } }
             }
           }
@@ -2023,10 +2047,10 @@
         document.getElementById('visitsTable').innerHTML = dayRows.length
           ? dayRows.map(r => `
               <tr>
-                <td class="py-2 px-3 font-medium">${r.day}</td>
-                <td class="py-2 px-3">${r.time}</td>
-                <td class="py-2 px-3 text-right font-semibold">${r.score}</td>
-                <td class="py-2 px-3 text-[var(--text-secondary)]">${r.info || '—'}</td>
+                <td class="py-2 px-2.5 font-medium whitespace-nowrap">${r.day.slice(0, 3)}</td>
+                <td class="py-2 px-2.5 whitespace-nowrap">${r.time}</td>
+                <td class="py-2 px-2.5 text-right font-semibold whitespace-nowrap">${r.score}</td>
+                <td class="py-2 px-2.5 text-[var(--text-secondary)]">${r.info || '—'}</td>
               </tr>
             `).join('')
           : `<tr><td colspan="4" class="py-6 text-center text-[var(--text-secondary)] italic">No popular_times rows returned yet. Include popular_times in Apps Script doGet().</td></tr>`;
