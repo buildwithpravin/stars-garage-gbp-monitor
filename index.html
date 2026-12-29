@@ -461,7 +461,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-          <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
+          <div id="periodSelectorGroup" class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
             <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-[var(--bg-panel)] border border-[var(--border-hairline)] rounded-lg px-3 py-2 min-h-[42px]">
               <label for="selMonth" class="text-[11px] font-semibold text-[var(--text-secondary)]">Month</label>
               <select id="selMonth" class="bg-transparent text-xs sm:text-sm font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer"></select>
@@ -706,11 +706,19 @@
 
       <!-- TAB: VISITS (Popular Times / Busyness) -->
       <section id="tab-visits" class="hidden space-y-5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
+        <div class="rounded-xl surface-card px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--text-primary)]">Popular Times &amp; Weekly Busyness</h2>
+            <p class="text-[11px] text-[var(--text-secondary)]">Select a weekday to inspect hourly busyness and highlight its heatmap row</p>
+          </div>
+          <div id="visitsDayButtons" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           <div class="rounded-xl surface-card topic-card topic-calls p-3 sm:p-3.5 space-y-1 min-w-0">
             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold topic-pill truncate">Peak Busyness</span>
             <div id="visitsPeakScore" class="text-xl sm:text-2xl font-extrabold topic-value tabular-nums leading-tight">—</div>
-            <div id="visitsPeakLabel" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] leading-snug">Select a day below</div>
+            <div id="visitsPeakLabel" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] leading-snug">Select a day above</div>
           </div>
           <div class="rounded-xl surface-card topic-card topic-impressions p-3 sm:p-3.5 space-y-1 min-w-0">
             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold topic-pill truncate">Avg Busyness</span>
@@ -742,13 +750,28 @@
             <div id="visitsRushShare" class="text-xl sm:text-2xl font-extrabold topic-value tabular-nums leading-tight">—</div>
             <div id="visitsRushLabel" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] leading-snug">Hours ≥ 70 busyness</div>
           </div>
+          <div class="rounded-xl surface-card topic-card topic-menu p-3 sm:p-3.5 space-y-1 min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold topic-pill truncate">Updated Ago</span>
+            <div id="visitsUpdatedAgo" class="text-lg sm:text-xl font-extrabold topic-value tabular-nums leading-tight">—</div>
+            <div id="visitsUpdatedLabel" class="text-[10px] sm:text-[11px] text-[var(--text-muted)] leading-snug">Live status: —</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl surface-card p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekday Hourly Busyness</h3>
+              <p class="text-[11px] text-[var(--text-secondary)]">Relative busyness score (0–100) by hour for the selected day</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full"><canvas id="visitsChart"></canvas></div>
         </div>
 
         <div class="rounded-xl surface-card p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekly Busyness Heatmap</h3>
-              <p class="text-[11px] text-[var(--text-secondary)]">Click any day row to focus the hourly chart • Darker cells = higher busyness</p>
+              <p class="text-[11px] text-[var(--text-secondary)]">Open-to-close window (mid-day breaks preserved) • Click any day row to focus</p>
             </div>
             <div class="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
               <span>Quiet</span>
@@ -760,17 +783,6 @@
             </div>
           </div>
           <div id="visitsHeatmap" class="overflow-x-auto"></div>
-        </div>
-
-        <div class="rounded-xl surface-card p-4 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-[var(--text-primary)]">Hourly Popular Times (Busy / Not Busy)</h3>
-              <p class="text-[11px] text-[var(--text-secondary)]">Relative busyness score (0–100) by hour for the selected day</p>
-            </div>
-            <div id="visitsDayButtons" class="flex items-center gap-1.5 flex-wrap"></div>
-          </div>
-          <div class="relative h-72 w-full"><canvas id="visitsChart"></canvas></div>
         </div>
 
         <div class="rounded-xl surface-card p-4 overflow-x-auto">
@@ -1058,6 +1070,8 @@
         ['overview', 'breakout', 'other', 'visits', 'keywords', 'insights', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
+        const periodSelGroup = document.getElementById('periodSelectorGroup');
+        if (periodSelGroup) periodSelGroup.classList.toggle('hidden', tab === 'visits');
         save();
       }
 
@@ -2109,7 +2123,19 @@
           ? `${rushHours.length} of ${activeCount} active hrs`
           : 'No rush-hour data';
 
-        // Compact Weekly Heatmap (Days x Hours)
+        // 8th Tile: Updated Ago
+        const latestVisitTs = (normalizedVisits.find(r => r.updatedAt)?.updatedAt) || state.visits?.updatedAt || '';
+        const liveStatusText = (normalizedVisits.find(r => r.liveStatus)?.liveStatus) || state.visits?.liveStatus || 'Not available';
+        const updAgoEl = document.getElementById('visitsUpdatedAgo');
+        const updLblEl = document.getElementById('visitsUpdatedLabel');
+        if (updAgoEl) {
+          updAgoEl.textContent = latestVisitTs ? (formatTimeAgo(latestVisitTs) || formatExactTimestamp(latestVisitTs, false)) : '—';
+        }
+        if (updLblEl) {
+          updLblEl.textContent = `Live status: ${liveStatusText}`;
+        }
+
+        // Compact Weekly Heatmap (Days x Open-to-Close Hours, keeping mid-day breaks)
         const heatmapEl = document.getElementById('visitsHeatmap');
         if (heatmapEl) {
           if (!normalizedVisits.length) {
@@ -2125,6 +2151,17 @@
             normalizedVisits.forEach(r => {
               scoreLookup[r.day + '|' + r.time] = r.score;
             });
+
+            // Trim leading hours before first active hour and trailing hours after last active hour (preserve breaks in between)
+            const activeHourIndices = hourOrder
+              .map((h, idx) => ({ h, idx }))
+              .filter(({ h }) => visitDays.some(d => Number(scoreLookup[d + '|' + h] ?? 0) > 0))
+              .map(({ idx }) => idx);
+
+            const trimmedHours = activeHourIndices.length
+              ? hourOrder.slice(activeHourIndices[0], activeHourIndices[activeHourIndices.length - 1] + 1)
+              : hourOrder;
+
             const cellColor = (sc) => {
               if (!sc || sc <= 0) return 'background: rgba(148,163,184,0.10); color: var(--text-muted);';
               if (sc < 35) return 'background: rgba(47,128,237,0.20); color: #93c5fd;';
@@ -2132,12 +2169,13 @@
               if (sc < 80) return 'background: rgba(47,128,237,0.72); color: #ffffff;';
               return 'background: #2f80ed; color: #ffffff; font-weight: 700;';
             };
-            const headCells = hourOrder.map(h => `<th class="px-1 py-1 text-[10px] font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
+            const headCells = trimmedHours.map(h => `<th class="px-1 py-1 text-[10px] font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
             const bodyRows = visitDays.map(d => {
               const isSel = d === state.selectedVisitDay;
-              const cells = hourOrder.map(h => {
+              const cells = trimmedHours.map(h => {
                 const sc = Number(scoreLookup[d + '|' + h] ?? 0);
-                return `<td class="p-0.5"><div title="${d} ${h}: ${sc}/100" class="w-6 h-5 rounded-sm flex items-center justify-center text-[9px] tabular-nums" style="${cellColor(sc)}">${sc > 0 ? sc : ''}</div></td>`;
+                const label = sc > 0 ? String(sc) : '—';
+                return `<td class="p-0.5"><div title="${d} ${h}: ${sc > 0 ? sc + '/100' : 'Break / Closed'}" class="w-6 h-5 rounded-sm flex items-center justify-center text-[9px] tabular-nums" style="${cellColor(sc)}">${label}</div></td>`;
               }).join('');
               return `
                 <tr class="cursor-pointer hover:bg-[var(--bg-panel-alt)]" data-heatmap-day="${d}">
