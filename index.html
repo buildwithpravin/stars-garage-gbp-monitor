@@ -774,12 +774,12 @@
               <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekly Busyness Heatmap</h3>
               <p class="text-[11px] text-[var(--text-secondary)]">Open-to-close window (mid-day breaks preserved) • Click any day row to focus</p>
             </div>
-            <div class="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+            <div class="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
               <span>Quiet</span>
-              <span class="inline-block w-3 h-3 rounded-sm bg-[#2f80ed]/15 border border-[#2f80ed]/30"></span>
-              <span class="inline-block w-3 h-3 rounded-sm bg-[#2f80ed]/40 border border-[#2f80ed]/50"></span>
-              <span class="inline-block w-3 h-3 rounded-sm bg-[#2f80ed]/70 border border-[#2f80ed]/80"></span>
-              <span class="inline-block w-3 h-3 rounded-sm bg-[#2f80ed]"></span>
+              <span class="inline-block w-3 h-3 rounded-sm bg-[#38bdf8]/35 border border-[#38bdf8]/50"></span>
+              <span class="inline-block w-3 h-3 rounded-sm bg-[#14b8a6]/65 border border-[#14b8a6]/80"></span>
+              <span class="inline-block w-3 h-3 rounded-sm bg-[#f59e0b]/85 border border-[#f59e0b]"></span>
+              <span class="inline-block w-3 h-3 rounded-sm bg-[#dc2626] border border-[#dc2626]"></span>
               <span>Rush</span>
             </div>
           </div>
@@ -2166,12 +2166,21 @@
               ? hourOrder.slice(activeHourIndices[0], activeHourIndices[activeHourIndices.length - 1] + 1)
               : hourOrder;
 
+            const isDarkTheme = document.documentElement.classList.contains('dark');
             const cellColor = (sc) => {
-              if (!sc || sc <= 0) return 'background: rgba(148,163,184,0.10); color: var(--text-muted);';
-              if (sc < 35) return 'background: rgba(47,128,237,0.20); color: #93c5fd;';
-              if (sc < 60) return 'background: rgba(47,128,237,0.45); color: #eff6ff;';
-              if (sc < 80) return 'background: rgba(47,128,237,0.72); color: #ffffff;';
-              return 'background: #2f80ed; color: #ffffff; font-weight: 700;';
+              if (!sc || sc <= 0) return 'background: rgba(148,163,184,0.12); color: var(--text-muted);';
+              if (sc < 35) return isDarkTheme
+                ? 'background: rgba(56,189,248,0.24); color: #bae6fd;'
+                : 'background: rgba(2,132,199,0.18); color: #0c4a6e;';
+              if (sc < 60) return isDarkTheme
+                ? 'background: rgba(20,184,166,0.42); color: #ccfbf1;'
+                : 'background: rgba(15,118,110,0.22); color: #134e4a;';
+              if (sc < 80) return isDarkTheme
+                ? 'background: rgba(245,158,11,0.72); color: #0f172a; font-weight: 600;'
+                : 'background: rgba(245,158,11,0.34); color: #78350f; font-weight: 600;';
+              return isDarkTheme
+                ? 'background: #dc2626; color: #ffffff; font-weight: 700;'
+                : 'background: #b91c1c; color: #ffffff; font-weight: 700;';
             };
             const headCells = trimmedHours.map(h => `<th class="px-1 py-1.5 text-[10px] sm:text-xs font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
             const bodyRows = visitDays.map(d => {
