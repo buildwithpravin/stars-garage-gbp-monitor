@@ -30,7 +30,7 @@
       --bg-panel-alt: #f0f3f7;
       --border-hairline: #dde2ea;
       --border-subtle: #e8ecf2;
-      --text-primary: #19827;
+      --text-primary: #111827;
       --text-secondary: #4b5563;
       --text-muted: #6b7280;
       --accent-primary: #1d4ed8;
@@ -136,7 +136,7 @@
         display: block !important;
         position: static !important;
         width: 100% !important;
-        color: #19827 !important;
+        color: #111827 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -801,13 +801,7 @@
               <h3 class="text-sm font-bold text-[var(--text-primary)]">Implied Impressions &amp; Visibility Gap Model (Estimated)</h3>
               <p class="text-[11px] text-[var(--text-secondary)]">Proportional allocation of monthly/weekly GBP impressions by weekday busyness share vs. observed daily GBP impressions</p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <div class="flex items-center gap-1" role="group" aria-label="Impressions basis">
-                <button data-visits-basis="total" type="button" class="visits-basis-btn px-2.5 py-1 rounded-lg text-[11px] cursor-pointer seg-btn seg-btn-active">Total Imp</button>
-                <button data-visits-basis="maps" type="button" class="visits-basis-btn px-2.5 py-1 rounded-lg text-[11px] cursor-pointer seg-btn">Maps Only</button>
-              </div>
-              <span id="visitsModelMeta" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full surface-sub text-[var(--text-secondary)] tabular-nums">—</span>
-            </div>
+            <span id="visitsModelMeta" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full surface-sub text-[var(--text-secondary)] tabular-nums">—</span>
           </div>
           <div id="visitsModelTable" class="overflow-x-auto"></div>
         </div>
@@ -893,7 +887,7 @@
           ctx.font = '700 11px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillStyle = isDark ? '#e6e9ef' : '#19827';
+          ctx.fillStyle = isDark ? '#e6e9ef' : '#111827';
 
           bars.forEach((bar, idx) => {
             const x = bar.x;
@@ -2080,30 +2074,13 @@
         });
         const totalWeeklyBusyness = Object.values(dayBusynessSum).reduce((a, b) => a + b, 0);
 
-        const useMapsOnly = state.visitsModelBasis === 'maps';
-        document.querySelectorAll('.visits-basis-btn').forEach(btn => {
-          const on = btn.dataset.visitsBasis === (useMapsOnly ? 'maps' : 'total');
-          btn.className = 'visits-basis-btn px-2.5 py-1 rounded-lg text-[11px] cursor-pointer seg-btn ' + (on ? 'seg-btn-active' : '');
-        });
-
-        const mapsMonthlyTotal = Number(cur?.desktopMaps ?? 0) + Number(cur?.mobileMaps ?? 0);
-        const basisMonthlyTotal = useMapsOnly ? mapsMonthlyTotal : impTotal;
-        const basisLabel = useMapsOnly ? 'Maps imp' : 'Total imp';
-
-        const dailyBasisVal = (r) => {
-          if (!useMapsOnly) return Number(r.impressions ?? 0);
-          const hasSplit = (r.desktopMaps !== undefined && r.desktopMaps !== null) || (r.mobileMaps !== undefined && r.mobileMaps !== null);
-          if (hasSplit) return Number(r.desktopMaps ?? 0) + Number(r.mobileMaps ?? 0);
-          return Number(r.impressions ?? 0);
-        };
-
         const actualDowSum = {};
         const actualDowCnt = {};
         curDaily.forEach(r => {
           const dt = new Date(r.date + 'T00:00:00');
           if (isNaN(dt)) return;
           const dName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dt.getDay()];
-          actualDowSum[dName] = (actualDowSum[dName] || 0) + dailyBasisVal(r);
+          actualDowSum[dName] = (actualDowSum[dName] || 0) + Number(r.impressions ?? 0);
           actualDowCnt[dName] = (actualDowCnt[dName] || 0) + 1;
         });
         const actualWeeklyImplied = Object.keys(actualDowSum).reduce((acc, d) => {
@@ -2111,8 +2088,8 @@
           return acc + avg;
         }, 0);
 
-        const weeklyImpressionsBase = basisMonthlyTotal > 0
-          ? (basisMonthlyTotal * (7 / Math.max(1, daysInMonth)))
+        const weeklyImpressionsBase = impTotal > 0
+          ? (impTotal * (7 / Math.max(1, daysInMonth)))
           : 0;
 
         const modelRows = visitDaysForModel.map(d => {
@@ -2138,8 +2115,8 @@
         const visitsModelTableEl = document.getElementById('visitsModelTable');
         if (visitsModelMetaEl && visitsModelTableEl) {
           visitsModelMetaEl.textContent = weeklyImpressionsBase > 0 && totalWeeklyBusyness > 0
-            ? `Weekly ${basisLabel} base: ~${Math.round(weeklyImpressionsBase).toLocaleString()} (${curYm})`
-            : `Needs monthly ${basisLabel.toLowerCase()} + popular times`;
+            ? `Weekly base: ~${Math.round(weeklyImpressionsBase).toLocaleString()} imp (${curYm})`
+            : 'Needs monthly impressions + popular times';
           if (!modelRows.length || totalWeeklyBusyness <= 0) {
             visitsModelTableEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] italic py-2">Populate weekly popular times and ${curYm} impressions to compute implied shares.</div>`;
           } else {
@@ -3035,11 +3012,6 @@
       });
       document.querySelectorAll('.bo-mode-btn').forEach(b => b.onclick = () => {
         state.breakoutMode = b.dataset.boMode;
-        save();
-        render();
-      });
-      document.querySelectorAll('.visits-basis-btn').forEach(b => b.onclick = () => {
-        state.visitsModelBasis = b.dataset.visitsBasis === 'maps' ? 'maps' : 'total';
         save();
         render();
       });
