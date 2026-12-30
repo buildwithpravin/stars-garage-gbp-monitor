@@ -427,6 +427,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Google Business Profile Monitor</h1>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button data-tab="logs" type="button" class="tab-btn px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
           <button id="btnSyncNow" type="button" class="px-3.5 py-1.5 rounded text-xs sm:text-sm font-semibold bg-[#2f80ed] text-white hover:bg-[#256fd4] transition-colors cursor-pointer">Sync Data</button>
           <button id="btnResetCache" type="button" class="px-3 py-1.5 rounded text-xs sm:text-sm font-medium bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] cursor-pointer">Clear Cache</button>
           <div class="no-print relative">
@@ -457,7 +458,7 @@
           <button data-tab="other" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Other Actions</button>
           <button data-tab="visits" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Visits</button>
           <button data-tab="keywords" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] cursor-pointer">Keywords</button>
-          <button data-tab="logs" type="button" class="tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-pointer">Logs (<span id="logsCount">0</span>)</button>
+
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
@@ -1058,14 +1059,17 @@
         document.querySelectorAll('.tab-btn').forEach(b => {
           const on = b.dataset.tab === tab;
           const isLogs = b.dataset.tab === 'logs';
-          b.className = 'tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm cursor-pointer ' +
-            (on
-              ? (isLogs
-                  ? 'font-semibold bg-slate-600 text-slate-100 border border-slate-500'
-                  : 'font-semibold bg-[#2f80ed] text-white border border-[#2f80ed]')
-              : (isLogs
-                  ? 'font-medium bg-[var(--bg-panel-alt)]/70 text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-secondary)]'
-                  : 'font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]'));
+          if (isLogs) {
+            b.className = 'tab-btn px-3 py-1.5 rounded text-xs sm:text-sm font-medium cursor-pointer border transition-colors ' +
+              (on
+                ? 'bg-[#2f80ed] text-white border-[#2f80ed]'
+                : 'bg-[var(--bg-panel-alt)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-primary)]');
+          } else {
+            b.className = 'tab-btn px-2 sm:px-3.5 py-2 min-h-[40px] flex items-center justify-center text-center leading-tight rounded-xl text-[11px] sm:text-sm cursor-pointer ' +
+              (on
+                ? 'font-semibold bg-[#2f80ed] text-white border border-[#2f80ed]'
+                : 'font-semibold bg-[var(--bg-panel)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)]');
+          }
         });
         ['overview', 'breakout', 'other', 'visits', 'keywords', 'insights', 'logs'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -2169,22 +2173,22 @@
               if (sc < 80) return 'background: rgba(47,128,237,0.72); color: #ffffff;';
               return 'background: #2f80ed; color: #ffffff; font-weight: 700;';
             };
-            const headCells = trimmedHours.map(h => `<th class="px-1 py-1 text-[10px] font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
+            const headCells = trimmedHours.map(h => `<th class="px-1 py-1.5 text-[10px] sm:text-xs font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
             const bodyRows = visitDays.map(d => {
               const isSel = d === state.selectedVisitDay;
               const cells = trimmedHours.map(h => {
                 const sc = Number(scoreLookup[d + '|' + h] ?? 0);
                 const label = sc > 0 ? String(sc) : '—';
-                return `<td class="p-0.5"><div title="${d} ${h}: ${sc > 0 ? sc + '/100' : 'Break / Closed'}" class="w-6 h-5 rounded-sm flex items-center justify-center text-[9px] tabular-nums" style="${cellColor(sc)}">${label}</div></td>`;
+                return `<td class="p-0.5 sm:p-1"><div title="${d} ${h}: ${sc > 0 ? sc + '/100' : 'Break / Closed'}" class="w-full min-w-[26px] h-7 sm:h-9 md:h-10 rounded flex items-center justify-center text-[9px] sm:text-[11px] md:text-xs tabular-nums" style="${cellColor(sc)}">${label}</div></td>`;
               }).join('');
               return `
                 <tr class="cursor-pointer hover:bg-[var(--bg-panel-alt)]" data-heatmap-day="${d}">
-                  <td class="pr-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${isSel ? 'text-[#2f80ed]' : 'text-[var(--text-secondary)]'}">${d.slice(0, 3)}</td>
+                  <td class="w-10 sm:w-12 pr-2 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap ${isSel ? 'text-[#2f80ed]' : 'text-[var(--text-secondary)]'}">${d.slice(0, 3)}</td>
                   ${cells}
                 </tr>
               `;
             }).join('');
-            heatmapEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+            heatmapEl.innerHTML = `<table class="w-full table-fixed border-collapse"><thead><tr><th class="w-10 sm:w-12"></th>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
             heatmapEl.querySelectorAll('tr[data-heatmap-day]').forEach(tr => {
               tr.onclick = () => {
                 state.selectedVisitDay = tr.dataset.heatmapDay;
