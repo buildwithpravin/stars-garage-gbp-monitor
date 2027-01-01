@@ -808,6 +808,7 @@
               <thead class="bg-[var(--bg-panel-alt)] text-[var(--text-secondary)]">
                 <tr>
                   <th class="py-2 px-3">Date</th>
+                  <th class="py-2 px-3">Peak Day</th>
                   <th class="py-2 px-3 text-right">Avg</th>
                   <th class="py-2 px-3 text-right">Peak</th>
                   <th class="py-2 px-3 text-right">Total</th>
@@ -837,19 +838,19 @@
           <div id="visitsModelTable" class="overflow-x-auto"></div>
         </div>
 
-        <div class="rounded-xl surface-card p-4 overflow-x-auto">
-          <h3 class="text-sm font-bold text-[var(--text-primary)] mb-3">Hourly Breakdown</h3>
-          <table class="w-full text-left text-xs border-collapse tabular-nums">
-            <thead class="bg-[var(--bg-panel-alt)] text-[var(--text-secondary)]">
-              <tr>
-                <th class="py-2 px-3">Day</th>
-                <th class="py-2 px-3">Time</th>
-                <th class="py-2 px-3 text-right">Busyness</th>
-                <th class="py-2 px-3">Note</th>
-              </tr>
-            </thead>
-            <tbody id="visitsTable" class="divide-y divide-[var(--border-subtle)]"></tbody>
-          </table>
+        <div class="rounded-xl surface-card p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Snapshot Calendar &amp; Date Heatmap</h3>
+              <p class="text-[11px] text-[var(--text-secondary)]">Pick a refresh date to inspect that day&apos;s saved Popular Times heatmap</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <input id="visitsSnapshotDate" type="date" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-panel-alt)] text-[var(--text-primary)] border border-[var(--border-hairline)] focus:outline-none cursor-pointer tabular-nums" />
+              <span id="visitsSnapshotMeta" class="text-[11px] text-[var(--text-muted)] tabular-nums">—</span>
+            </div>
+          </div>
+          <div id="visitsSnapshotChips" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div id="visitsSnapshotHeatmap" class="overflow-x-auto"></div>
         </div>
       </section>
 
@@ -898,7 +899,7 @@
         logs: [],
         dailyCache: {},
         keywordsCache: {},
-        visits: { liveStatus: 'Not available', updatedAt: '', latestDate: '', rows: [], history: [] },
+        visits: { liveStatus: 'Not available', updatedAt: '', latestDate: '', rows: [], history: [], snapshots: {} },
         selectedVisitDay: '',
         visitsModelBasis: 'total'
       };
@@ -1218,7 +1219,8 @@
               updatedAt: rawVisits.updatedAt || '',
               latestDate: rawVisits.latestDate || '',
               rows: rawVisits.rows,
-              history: Array.isArray(rawVisits.history) ? rawVisits.history : []
+              history: Array.isArray(rawVisits.history) ? rawVisits.history : [],
+              snapshots: (rawVisits.snapshots && typeof rawVisits.snapshots === 'object') ? rawVisits.snapshots : {}
             };
           } else if (Array.isArray(rawVisits)) {
             state.visits = {
@@ -1226,7 +1228,8 @@
               updatedAt: rawVisits[0]?.updated_at || rawVisits[0]?.updatedAt || '',
               latestDate: '',
               rows: rawVisits,
-              history: []
+              history: [],
+              snapshots: {}
             };
           }
           const nowDate = new Date();
@@ -2459,6 +2462,28 @@
           }
         });
 
+        const rawSnapshots = (state.visits && state.visits.snapshots && typeof state.visits.snapshots === 'object')
+          ? state.visits.snapshots
+          : {};
+        const snapshotMap = { ...rawSnapshots };
+        if (state.visits?.latestDate && Array.isArray(state.visits?.rows) && state.visits.rows.length && !snapshotMap[state.visits.latestDate]) {
+          snapshotMap[state.visits.latestDate] = state.visits.rows;
+        }
+        const snapshotDates = Object.keys(snapshotMap).sort().reverse();
+
+        const computePeakDayForRows = (rowsArr) => {
+          if (!Array.isArray(rowsArr) || !rowsArr.length) return '—';
+          const totals = {};
+          rowsArr.forEach(r => {
+            const d = formatVisitDay(r.day || r.Day || '');
+            if (!d) return;
+            const sc = Number(r.busyness_score ?? r.busynessScore ?? r.score ?? 0);
+            totals[d] = (totals[d] || 0) + sc;
+          });
+          const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+          return entries.length ? entries[0][0].slice(0, 3) : '—';
+        };
+
         const histRows = (state.visits && Array.isArray(state.visits.history)) ? state.visits.history : [];
         const histBadgeEl = document.getElementById('visitsHistoryBadge');
         const histBodyEl = document.getElementById('visitsHistoryBody');
@@ -2467,19 +2492,21 @@
         }
         if (histBodyEl) {
           if (!histRows.length) {
-            histBodyEl.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-[var(--text-secondary)] italic">No historic snapshots saved yet.</td></tr>';
+            histBodyEl.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-[var(--text-secondary)] italic">No historic snapshots saved yet.</td></tr>';
           } else {
             histBodyEl.innerHTML = histRows.map(h => {
               const dVal = h.deltaTotal;
               const dStr = (dVal === null || dVal === undefined) ? 'Baseline' : (dVal > 0 ? '+' + dVal : String(dVal));
               const dCls = dVal > 0 ? 'text-emerald-500 font-semibold' : (dVal < 0 ? 'text-rose-500 font-semibold' : 'text-[var(--text-muted)]');
               const chg = (h.changedSlots === null || h.changedSlots === undefined) ? '—' : h.changedSlots;
+              const peakDayLabel = h.peakDay ? String(h.peakDay).slice(0, 3) : computePeakDayForRows(snapshotMap[h.date]);
               const latestTag = (state.visits?.latestDate && h.date === state.visits.latestDate)
                 ? ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 font-semibold">Latest</span>'
                 : '';
               return `
                 <tr>
                   <td class="py-2 px-3 font-medium whitespace-nowrap">${h.date}${latestTag}</td>
+                  <td class="py-2 px-3 whitespace-nowrap font-semibold text-[#2f80ed]">${peakDayLabel}</td>
                   <td class="py-2 px-3 text-right">${h.avgScore}</td>
                   <td class="py-2 px-3 text-right">${h.peakScore}</td>
                   <td class="py-2 px-3 text-right">${Number(h.totalScore || 0).toLocaleString()}</td>
@@ -2491,16 +2518,106 @@
           }
         }
 
-        document.getElementById('visitsTable').innerHTML = dayRows.length
-          ? dayRows.map(r => `
-              <tr>
-                <td class="py-2 px-2.5 font-medium whitespace-nowrap">${r.day.slice(0, 3)}</td>
-                <td class="py-2 px-2.5 whitespace-nowrap">${r.time}</td>
-                <td class="py-2 px-2.5 text-right font-semibold whitespace-nowrap">${r.score}</td>
-                <td class="py-2 px-2.5 text-[var(--text-secondary)]">${r.info || '—'}</td>
-              </tr>
-            `).join('')
-          : `<tr><td colspan="4" class="py-6 text-center text-[var(--text-secondary)] italic">No popular_times rows returned yet. Include popular_times in Apps Script doGet().</td></tr>`;
+        // Snapshot Calendar + Date Heatmap
+        const dateInputEl = document.getElementById('visitsSnapshotDate');
+        const snapChipsEl = document.getElementById('visitsSnapshotChips');
+        const snapMetaEl = document.getElementById('visitsSnapshotMeta');
+        const snapHeatmapEl = document.getElementById('visitsSnapshotHeatmap');
+        const defaultSnapDate = state.visits?.latestDate || snapshotDates[0] || '';
+        if (!state.selectedSnapshotDate || (!snapshotMap[state.selectedSnapshotDate] && defaultSnapDate)) {
+          state.selectedSnapshotDate = defaultSnapDate;
+        }
+        if (dateInputEl) {
+          if (snapshotDates.length) {
+            dateInputEl.min = snapshotDates[snapshotDates.length - 1];
+            dateInputEl.max = snapshotDates[0];
+          }
+          if (state.selectedSnapshotDate) dateInputEl.value = state.selectedSnapshotDate;
+          dateInputEl.onchange = (e) => {
+            state.selectedSnapshotDate = e.target.value;
+            save();
+            render();
+          };
+        }
+        if (snapChipsEl) {
+          snapChipsEl.innerHTML = snapshotDates.slice(0, 10).map(d => {
+            const active = d === state.selectedSnapshotDate;
+            return `<button type="button" data-snap-date="${d}" class="snap-date-btn px-2 py-1 rounded-lg text-[11px] cursor-pointer seg-btn tabular-nums ${active ? 'seg-btn-active' : ''}">${d}</button>`;
+          }).join('');
+          snapChipsEl.querySelectorAll('.snap-date-btn').forEach(btn => {
+            btn.onclick = () => {
+              state.selectedSnapshotDate = btn.dataset.snapDate;
+              save();
+              render();
+            };
+          });
+        }
+        if (snapHeatmapEl) {
+          const activeDate = state.selectedSnapshotDate;
+          const snapRowsRaw = activeDate && Array.isArray(snapshotMap[activeDate]) ? snapshotMap[activeDate] : [];
+          const snapRows = snapRowsRaw.map(r => ({
+            day: formatVisitDay(r.day || r.Day || ''),
+            time: formatVisitTime(r.time || r.Time || ''),
+            score: Number(r.busyness_score ?? r.busynessScore ?? r.score ?? 0),
+            updatedAt: String(r.updated_at || r.updatedAt || '')
+          }));
+          if (snapMetaEl) {
+            if (!activeDate) {
+              snapMetaEl.textContent = 'No snapshots available';
+            } else if (!snapRows.length) {
+              snapMetaEl.textContent = `No data saved for ${activeDate}`;
+            } else {
+              const updTs = snapRows.find(x => x.updatedAt)?.updatedAt || '';
+              snapMetaEl.textContent = `Peak: ${computePeakDayForRows(snapRowsRaw)}${updTs ? ' • ' + formatExactTimestamp(updTs, false) : ''}`;
+            }
+          }
+          if (!snapRows.length) {
+            snapHeatmapEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] italic py-3">No Popular Times snapshot stored for ${activeDate || 'this date'}. Include <code class="px-1 rounded bg-[var(--bg-panel-alt)]">snapshots</code> in Apps Script <code class="px-1 rounded bg-[var(--bg-panel-alt)]">getPopularTimesPayload_()</code> to browse all dates.</div>`;
+          } else {
+            const snapDays = Array.from(new Set(snapRows.map(r => r.day).filter(Boolean)));
+            const snapHours = [];
+            const snapHourSeen = new Set();
+            const snapLookup = {};
+            snapRows.forEach(r => {
+              const h = r.time || '—';
+              if (!snapHourSeen.has(h)) { snapHourSeen.add(h); snapHours.push(h); }
+              snapLookup[r.day + '|' + h] = r.score;
+            });
+            const activeIdx = snapHours
+              .map((h, idx) => ({ h, idx }))
+              .filter(({ h }) => snapDays.some(d => Number(snapLookup[d + '|' + h] ?? 0) > 0))
+              .map(({ idx }) => idx);
+            const trimmedSnapHours = activeIdx.length
+              ? snapHours.slice(activeIdx[0], activeIdx[activeIdx.length - 1] + 1)
+              : snapHours;
+            const isDarkSnap = document.documentElement.classList.contains('dark');
+            const snapCellColor = (sc) => {
+              if (!sc || sc <= 0) return 'background: rgba(148,163,184,0.12); color: var(--text-muted);';
+              if (sc < 35) return isDarkSnap
+                ? 'background: rgba(56,189,248,0.24); color: #bae6fd;'
+                : 'background: rgba(2,132,199,0.18); color: #0c4a6e;';
+              if (sc < 60) return isDarkSnap
+                ? 'background: rgba(20,184,166,0.42); color: #ccfbf1;'
+                : 'background: rgba(15,118,110,0.22); color: #134e4a;';
+              if (sc < 80) return isDarkSnap
+                ? 'background: rgba(245,158,11,0.72); color: #0f172a; font-weight: 600;'
+                : 'background: rgba(245,158,11,0.34); color: #78350f; font-weight: 600;';
+              return isDarkSnap
+                ? 'background: #dc2626; color: #ffffff; font-weight: 700;'
+                : 'background: #b91c1c; color: #ffffff; font-weight: 700;';
+            };
+            const snapHead = trimmedSnapHours.map(h => `<th class="px-1 py-1.5 text-[10px] sm:text-xs font-medium text-[var(--text-muted)] text-center whitespace-nowrap">${h.replace(':00', '').replace(' ', '')}</th>`).join('');
+            const snapBody = snapDays.map(d => {
+              const cells = trimmedSnapHours.map(h => {
+                const sc = Number(snapLookup[d + '|' + h] ?? 0);
+                const label = sc > 0 ? String(sc) : '—';
+                return `<td class="p-0.5 sm:p-1"><div title="${activeDate} • ${d} ${h}: ${sc > 0 ? sc + '/100' : 'Break / Closed'}" class="w-full min-w-[26px] h-7 sm:h-9 rounded flex items-center justify-center text-[9px] sm:text-[11px] tabular-nums" style="${snapCellColor(sc)}">${label}</div></td>`;
+              }).join('');
+              return `<tr><td class="w-10 sm:w-12 pr-2 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--text-secondary)]">${d.slice(0, 3)}</td>${cells}</tr>`;
+            }).join('');
+            snapHeatmapEl.innerHTML = `<table class="w-full table-fixed border-collapse"><thead><tr><th class="w-10 sm:w-12"></th>${snapHead}</tr></thead><tbody>${snapBody}</tbody></table>`;
+          }
+        }
 
         document.getElementById('logsList').innerHTML = (state.logs || []).length ? state.logs.map(l => {
           const rawTs = l.Timestamp || l.timestamp || '';
