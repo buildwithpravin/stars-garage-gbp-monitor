@@ -117,6 +117,51 @@
     .topic-value {
       color: var(--topic-color);
     }
+    .snap-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .snap-strip::-webkit-scrollbar { display: none; }
+    .snap-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .snap-pill-active {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 6px 18px rgba(47, 128, 237, 0.25);
+    }
+    .snap-nav-pill {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 180ms ease, opacity 180ms ease, background-color 180ms ease;
+    }
+    .snap-nav-pill:active:not(:disabled) { transform: scale(0.96); }
+    .snap-nav-pill:disabled { opacity: 0.38; cursor: not-allowed; }
+    @keyframes snapSlideFromRight {
+      0% { opacity: 0.2; transform: translateX(28px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes snapSlideFromLeft {
+      0% { opacity: 0.2; transform: translateX(-28px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .snap-anim-next { animation: snapSlideFromRight 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .snap-anim-prev { animation: snapSlideFromLeft 260ms cubic-bezier(0.22, 1, 0.36, 1); }
     #commercialPrintReport { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 18mm 12mm 18mm 12mm; }
@@ -849,7 +894,7 @@
               <span id="visitsSnapshotMeta" class="text-[11px] text-[var(--text-muted)] tabular-nums">—</span>
             </div>
           </div>
-          <div id="visitsSnapshotChips" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div id="visitsSnapshotChips" class="snap-strip" role="navigation" aria-label="Snapshot timeline"></div>
           <div id="visitsSnapshotHeatmap" class="overflow-x-auto"></div>
         </div>
       </section>
@@ -1005,6 +1050,7 @@
       let insDowChart = null;
       let visitsChart = null;
       let lastSnapshotDiff = null;
+      let snapSlideDir = 0;
 
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -2539,17 +2585,47 @@
           };
         }
         if (snapChipsEl) {
-          snapChipsEl.innerHTML = snapshotDates.slice(0, 10).map(d => {
-            const active = d === state.selectedSnapshotDate;
-            return `<button type="button" data-snap-date="${d}" class="snap-date-btn px-2 py-1 rounded-lg text-[11px] cursor-pointer seg-btn tabular-nums ${active ? 'seg-btn-active' : ''}">${d}</button>`;
-          }).join('');
-          snapChipsEl.querySelectorAll('.snap-date-btn').forEach(btn => {
-            btn.onclick = () => {
-              state.selectedSnapshotDate = btn.dataset.snapDate;
+          const ascDates = [...snapshotDates].sort();
+          const curIdx = ascDates.indexOf(state.selectedSnapshotDate);
+          const safeIdx = curIdx >= 0 ? curIdx : (ascDates.length ? ascDates.length - 1 : -1);
+          const oldestDate = ascDates.length ? ascDates[0] : '';
+          const latestDate = ascDates.length ? ascDates[ascDates.length - 1] : '';
+          const prevDate = safeIdx > 0 ? ascDates[safeIdx - 1] : '';
+          const nextDate = (safeIdx >= 0 && safeIdx < ascDates.length - 1) ? ascDates[safeIdx + 1] : '';
+          if (!ascDates.length) {
+            snapChipsEl.innerHTML = '<span class="text-[11px] text-[var(--text-muted)] italic">No snapshot dates available</span>';
+          } else {
+            const winStart = Math.max(0, Math.min(safeIdx - 1, Math.max(0, ascDates.length - 3)));
+            const winDates = ascDates.slice(winStart, winStart + 3);
+            const navBtn = (label, title, target, disabled, dir) =>
+              `<button type="button" data-snap-target="${target}" data-snap-dir="${dir}" title="${title}" ${disabled ? 'disabled' : ''} class="snap-nav-pill text-[11px] cursor-pointer seg-btn">${label}</button>`;
+            const datePills = winDates.map((d, i) => {
+              const slotNum = winStart + i + 1;
+              const isActive = d === state.selectedSnapshotDate;
+              const slotLabel = isActive ? `Date ${slotNum} • Live` : `Date ${slotNum}`;
+              return `<button type="button" data-snap-target="${d}" data-snap-dir="${d > state.selectedSnapshotDate ? 1 : -1}" title="${d}" class="snap-pill snap-date-btn cursor-pointer seg-btn tabular-nums ${isActive ? 'seg-btn-active snap-pill-active' : ''}"><span class="text-[11px] font-bold leading-tight">${slotLabel}</span><span class="text-[9px] opacity-75 leading-tight">${d.slice(5)}</span></button>`;
+            }).join('');
+            snapChipsEl.innerHTML =
+              navBtn('Oldest', oldestDate, oldestDate, !oldestDate || state.selectedSnapshotDate === oldestDate, -1) +
+              navBtn('Prev', prevDate || 'None', prevDate, !prevDate, -1) +
+              datePills +
+              navBtn('Next', nextDate || 'None', nextDate, !nextDate, 1) +
+              navBtn('Latest', latestDate, latestDate, !latestDate || state.selectedSnapshotDate === latestDate, 1);
+            const goSnap = (target, dir) => {
+              if (!target || target === state.selectedSnapshotDate) return;
+              snapSlideDir = dir || 0;
+              state.selectedSnapshotDate = target;
               save();
               render();
+              const activeEl = snapChipsEl.querySelector('.snap-pill-active');
+              if (activeEl && activeEl.scrollIntoView) {
+                activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              }
             };
-          });
+            snapChipsEl.querySelectorAll('[data-snap-target]').forEach(btn => {
+              btn.onclick = () => goSnap(btn.dataset.snapTarget, Number(btn.dataset.snapDir || 0));
+            });
+          }
         }
         if (snapHeatmapEl) {
           const activeDate = state.selectedSnapshotDate;
@@ -2624,6 +2700,12 @@
               return `<tr><td class="w-10 sm:w-12 pr-2 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--text-secondary)]">${d.slice(0, 3)}</td>${cells}</tr>`;
             }).join('');
             snapHeatmapEl.innerHTML = `<table class="w-full table-fixed border-collapse"><thead><tr><th class="w-10 sm:w-12"></th>${snapHead}</tr></thead><tbody>${snapBody}</tbody></table>`;
+            if (snapSlideDir !== 0) {
+              snapHeatmapEl.classList.remove('snap-anim-next', 'snap-anim-prev');
+              void snapHeatmapEl.offsetWidth;
+              snapHeatmapEl.classList.add(snapSlideDir > 0 ? 'snap-anim-next' : 'snap-anim-prev');
+              snapSlideDir = 0;
+            }
           }
         }
 
