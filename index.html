@@ -2528,12 +2528,11 @@
           state.selectedSnapshotDate = defaultSnapDate;
         }
         if (dateInputEl) {
-          if (snapshotDates.length) {
-            dateInputEl.min = snapshotDates[snapshotDates.length - 1];
-            dateInputEl.max = snapshotDates[0];
-          }
+          dateInputEl.removeAttribute('min');
+          dateInputEl.removeAttribute('max');
           if (state.selectedSnapshotDate) dateInputEl.value = state.selectedSnapshotDate;
           dateInputEl.onchange = (e) => {
+            if (!e.target.value) return;
             state.selectedSnapshotDate = e.target.value;
             save();
             render();
@@ -2571,8 +2570,17 @@
               snapMetaEl.textContent = `Peak: ${computePeakDayForRows(snapRowsRaw)}${updTs ? ' • ' + formatExactTimestamp(updTs, false) : ''}`;
             }
           }
+          const histMatch = histRows.find(h => h.date === activeDate);
           if (!snapRows.length) {
-            snapHeatmapEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] italic py-3">No Popular Times snapshot stored for ${activeDate || 'this date'}. Include <code class="px-1 rounded bg-[var(--bg-panel-alt)]">snapshots</code> in Apps Script <code class="px-1 rounded bg-[var(--bg-panel-alt)]">getPopularTimesPayload_()</code> to browse all dates.</div>`;
+            const summaryCard = histMatch
+              ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2 text-xs tabular-nums">
+                   <div class="surface-sub rounded-lg px-3 py-2"><span class="text-[var(--text-muted)] block text-[10px]">Avg</span><strong>${histMatch.avgScore}</strong></div>
+                   <div class="surface-sub rounded-lg px-3 py-2"><span class="text-[var(--text-muted)] block text-[10px]">Peak</span><strong>${histMatch.peakScore}</strong></div>
+                   <div class="surface-sub rounded-lg px-3 py-2"><span class="text-[var(--text-muted)] block text-[10px]">Total</span><strong>${Number(histMatch.totalScore || 0).toLocaleString()}</strong></div>
+                   <div class="surface-sub rounded-lg px-3 py-2"><span class="text-[var(--text-muted)] block text-[10px]">Peak Day</span><strong>${histMatch.peakDay || '—'}</strong></div>
+                 </div>`
+              : '';
+            snapHeatmapEl.innerHTML = `${summaryCard}<div class="text-xs text-[var(--text-muted)] italic py-2">No hourly heatmap stored for ${activeDate || 'this date'}. Only the latest date (<code class="px-1 rounded bg-[var(--bg-panel-alt)]">${state.visits?.latestDate || 'latest'}</code>) has hourly rows unless Apps Script <code class="px-1 rounded bg-[var(--bg-panel-alt)]">getPopularTimesPayload_()</code> returns <code class="px-1 rounded bg-[var(--bg-panel-alt)]">snapshots</code>.</div>`;
           } else {
             const snapDays = Array.from(new Set(snapRows.map(r => r.day).filter(Boolean)));
             const snapHours = [];
