@@ -88,38 +88,75 @@ const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY))||[]}
 const saveQueue=q=>localStorage.setItem(STORE_KEY,JSON.stringify(q));
 const showMsg=(t,type)=>{const el=document.getElementById('statusMsg');el.textContent=t;el.className='msg '+type};
 function render(){
-  const q=loadQueue();
-  const tb=document.getElementById('queueBody');
-  if(!q.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:14px">No queued posts yet.</td></tr>';return}
-  tb.innerHTML=q.map(item=>`<tr><td style="white-space:nowrap">${item.time.replace('T',' ')}</td><td>${item.summary.replace(/</g,'&lt;')}</td><td><span class="pill">${item.status}</span></td></tr>`).join('');
+const q=loadQueue();
+const tb=document.getElementById('queueBody');
+if(!q.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:14px">No queued posts yet.</td></tr>';return}
+tb.innerHTML=q.map(item=>`<tr><td style="white-space:nowrap">${String(item.time||'').replace('T',' ')}</td><td>${String(item.summary||'').replace(/</g,'&lt;')}</td><td><span class="pill">${String(item.status||'PENDING').replace(/</g,'&lt;')}</span></td></tr>`).join('');
+}
+function normalizeSheetPost(row){
+return{
+time:String(row.Scheduled_Time||row.scheduled_gst||row.time||row.Time||row['Time (GST)']||'').trim(),
+summary:String(row.Summary||row.summary||row.text||row.update_text||'').trim(),
+cta:String(row.CTA_Type||row.cta||row.cta_button||row.CTA||'CALL').trim(),
+url:String(row.CTA_URL||row.cta_url||row.url||'').trim(),
+topic:String(row.Topic_Type||row.post_type||row.topic||row.type||'STANDARD').trim(),
+status:String(row.Status||row.status||'PENDING').trim()
+};
+}
+function fetchPostsJsonp(url){
+return new Promise((resolve,reject)=>{
+const cb='__posts_'+Date.now()+'_'+Math.floor(Math.random()*1000);
+const s=document.createElement('script');
+const t=setTimeout(()=>{cleanup();reject(new Error('JSONP timeout'));},9000);
+function cleanup(){clearTimeout(t);delete window[cb];s.remove();}
+window[cb]=d=>{cleanup();resolve(d);};
+s.onerror=()=>{cleanup();reject(new Error('JSONP failed'));};
+s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+document.body.appendChild(s);
+});
+}
+async function hydratePostsFromSheet(){
+const url=`${GAS_URL}${GAS_URL.includes('?')?'&':'?'}action=posts`;
+let data=null;
+try{
+data=await(await fetch(url)).json();
+}catch(_){
+data=await fetchPostsJsonp(url).catch(()=>null);
+}
+const rawRows=Array.isArray(data?.rows)?data.rows:(Array.isArray(data?.posts)?data.posts:null);
+if(!rawRows)return;
+const normalized=rawRows.map(normalizeSheetPost).filter(r=>r.summary||r.time);
+saveQueue(normalized);
+render();
 }
 document.getElementById('saveBtn').addEventListener('click',async()=>{
-  const time=document.getElementById('sched').value;
-  const summary=document.getElementById('summary').value.trim();
-  const cta=document.getElementById('cta').value;
-  const topic=document.getElementById('topic').value;
-  const url=cta==='CALL'?'':document.getElementById('url').value.trim();
-  const key=document.getElementById('pin').value.trim();
-  if(!time||!summary){showMsg('Enter both scheduled time and update text.','err');return}
-  if(!key){showMsg('Enter your Admin PIN.','err');return}
-  const btn=document.getElementById('saveBtn');
-  btn.disabled=true;btn.textContent='Saving...';
-  const entry={time,summary,cta,url,topic,status:'PENDING'};
-  try{
-    await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addPost',key,...entry})});
-    const q=loadQueue();q.unshift(entry);saveQueue(q);render();
-    document.getElementById('summary').value='';
-    showMsg('Update queued for publishing.','ok');
-  }catch(e){showMsg('Saved locally (Sheet sync failed).','err')}
-  btn.disabled=false;btn.textContent='Queue Update to Sheet';
+const time=document.getElementById('sched').value;
+const summary=document.getElementById('summary').value.trim();
+const cta=document.getElementById('cta').value;
+const topic=document.getElementById('topic').value;
+const url=cta==='CALL'?'':document.getElementById('url').value.trim();
+const key=document.getElementById('pin').value.trim();
+if(!time||!summary){showMsg('Enter both scheduled time and update text.','err');return}
+if(!key){showMsg('Enter your Admin PIN.','err');return}
+const btn=document.getElementById('saveBtn');
+btn.disabled=true;btn.textContent='Saving...';
+const entry={time,summary,cta,url,topic,status:'PENDING'};
+try{
+await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addPost',key,...entry})});
+const q=loadQueue();q.unshift(entry);saveQueue(q);render();
+document.getElementById('summary').value='';
+showMsg('Update queued for publishing.','ok');
+}catch(e){showMsg('Saved locally (Sheet sync failed).','err')}
+btn.disabled=false;btn.textContent='Queue Update to Sheet';
 });
 document.getElementById('exportBtn').addEventListener('click',()=>{
-  const q=loadQueue();if(!q.length){showMsg('Queue is empty.','err');return}
-  const csv=['Scheduled_Time,Summary,CTA_Type,CTA_URL,Topic_Type,Status'].concat(q.map(r=>[r.time,`"${r.summary.replace(/"/g,'""')}"`,r.cta,r.url,r.topic,r.status].join(','))).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stars-garage-posts.csv';a.click();
+const q=loadQueue();if(!q.length){showMsg('Queue is empty.','err');return}
+const csv=['Scheduled_Time,Summary,CTA_Type,CTA_URL,Topic_Type,Status'].concat(q.map(r=>[r.time,`"${String(r.summary||'').replace(/"/g,'""')}"`,r.cta,r.url,r.topic,r.status].join(','))).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stars-garage-posts.csv';a.click();
 });
 document.getElementById('clearBtn').addEventListener('click',()=>{localStorage.removeItem(STORE_KEY);render()});
 render();
+hydratePostsFromSheet();
 </script>
 </body>
 </html>
