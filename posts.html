@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Stars Garage — Post Updates</title>
+<style>
+:root{--bg:#0A1428;--card:#111E36;--border:#1E2F50;--text:#F1F5F9;--muted:#94A3B8;--accent:#F5B700;--ok:#10B981;--err:#EF4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);padding:14px;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h1{font-size:18px;font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.back{padding:7px 12px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;text-decoration:none;font-size:12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-top:10px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:9px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:14px;padding:10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn-sec{background:transparent;color:var(--muted);border:1px solid var(--border);margin-top:8px}
+.msg{margin-top:10px;font-size:12px;padding:8px 10px;border-radius:6px;display:none}
+.msg.ok{display:block;background:rgba(16,185,129,.15);color:var(--ok);border:1px solid var(--ok)}
+.msg.err{display:block;background:rgba(239,68,68,.15);color:var(--err);border:1px solid var(--err)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:2px 6px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(245,183,0,.15);color:var(--accent)}
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Post Updates</h1><div class="sub">Stars Garage · Ajman (GST / UTC+4)</div></div>
+<a href="index.html" class="back">← Back to Dashboard</a>
+</header>
+<div class="card">
+<label for="sched">Scheduled Date & Time (GST)</label>
+<input type="datetime-local" id="sched">
+<label for="summary">Update Text (No Offers / No Raw Phone Numbers)</label>
+<textarea id="summary" placeholder="Write your mechanical or auto-electrical update..."></textarea>
+<div class="row">
+<div>
+<label for="cta">CTA Button</label>
+<select id="cta">
+<option value="CALL">CALL</option>
+<option value="LEARN_MORE">LEARN_MORE</option>
+<option value="BOOK">BOOK</option>
+<option value="">None</option>
+</select>
+</div>
+<div>
+<label for="topic">Post Type</label>
+<select id="topic">
+<option value="STANDARD">STANDARD</option>
+<option value="EVENT">EVENT</option>
+</select>
+</div>
+</div>
+<label for="url">CTA URL (Leave blank if CALL)</label>
+<input type="url" id="url" placeholder="https://...">
+<label for="pin">Admin PIN</label>
+<input type="password" id="pin" placeholder="Enter PIN to queue post">
+<button class="btn" id="saveBtn">Queue Update to Sheet</button>
+<button class="btn btn-sec" id="exportBtn">Export Local Queue (CSV)</button>
+<div class="msg" id="statusMsg"></div>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:13px">Queued Updates</strong>
+<button id="clearBtn" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer">Reset Local List</button>
+</div>
+<table>
+<thead><tr><th>Time (GST)</th><th>Summary</th><th>Status</th></tr></thead>
+<tbody id="queueBody"></tbody>
+</table>
+</div>
+<div class="foot">@buildwithpravin · Stars Garage GBP Tool</div>
+</div>
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbx94GqpTNxr7n5NzezK8EzqG01UHHmAvuXzJr8MU_Xn3pg84SiPC-aW0H860B80LD5Z/exec';
+const STORE_KEY='sg_post_queue_v1';
+const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY))||[]}catch{return[]}};
+const saveQueue=q=>localStorage.setItem(STORE_KEY,JSON.stringify(q));
+const showMsg=(t,type)=>{const el=document.getElementById('statusMsg');el.textContent=t;el.className='msg '+type};
+function render(){
+  const q=loadQueue();
+  const tb=document.getElementById('queueBody');
+  if(!q.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:14px">No queued posts yet.</td></tr>';return}
+  tb.innerHTML=q.map(item=>`<tr><td style="white-space:nowrap">${item.time.replace('T',' ')}</td><td>${item.summary.replace(/</g,'&lt;')}</td><td><span class="pill">${item.status}</span></td></tr>`).join('');
+}
+document.getElementById('saveBtn').addEventListener('click',async()=>{
+  const time=document.getElementById('sched').value;
+  const summary=document.getElementById('summary').value.trim();
+  const cta=document.getElementById('cta').value;
+  const topic=document.getElementById('topic').value;
+  const url=cta==='CALL'?'':document.getElementById('url').value.trim();
+  const key=document.getElementById('pin').value.trim();
+  if(!time||!summary){showMsg('Enter both scheduled time and update text.','err');return}
+  if(!key){showMsg('Enter your Admin PIN.','err');return}
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true;btn.textContent='Saving...';
+  const entry={time,summary,cta,url,topic,status:'PENDING'};
+  try{
+    await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addPost',key,...entry})});
+    const q=loadQueue();q.unshift(entry);saveQueue(q);render();
+    document.getElementById('summary').value='';
+    showMsg('Update queued for publishing.','ok');
+  }catch(e){showMsg('Saved locally (Sheet sync failed).','err')}
+  btn.disabled=false;btn.textContent='Queue Update to Sheet';
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const q=loadQueue();if(!q.length){showMsg('Queue is empty.','err');return}
+  const csv=['Scheduled_Time,Summary,CTA_Type,CTA_URL,Topic_Type,Status'].concat(q.map(r=>[r.time,`"${r.summary.replace(/"/g,'""')}"`,r.cta,r.url,r.topic,r.status].join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stars-garage-posts.csv';a.click();
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{localStorage.removeItem(STORE_KEY);render()});
+render();
+</script>
+</body>
+</html>
